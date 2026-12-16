@@ -31,4 +31,35 @@ describe("urlState codec", () => {
     expect(decoded.sort).toBeUndefined();
     expect(decoded.vision).toBeUndefined();
   });
+
+  it("returns an empty state for empty params without defaulting numeric fields to 0", () => {
+    const decoded = decodeUrlState(new URLSearchParams());
+
+    expect(decoded).toEqual({});
+    expect(decoded.req).toBeUndefined();
+    expect(decoded.in).toBeUndefined();
+    expect(decoded.out).toBeUndefined();
+    expect(decoded.cache).toBeUndefined();
+    expect(decoded.ctx).toBeUndefined();
+  });
+
+  it("ignores numeric params that are present but empty", () => {
+    const decoded = decodeUrlState(new URLSearchParams("in=&out=&cache=&req=&ctx="));
+
+    expect(decoded.in).toBeUndefined();
+    expect(decoded.out).toBeUndefined();
+    expect(decoded.cache).toBeUndefined();
+    expect(decoded.req).toBeUndefined();
+    expect(decoded.ctx).toBeUndefined();
+  });
+
+  it("decodes numeric params when present, including zero for in/out/cache", () => {
+    const decoded = decodeUrlState(new URLSearchParams("in=0&out=0&cache=0&req=10&ctx=2000"));
+
+    expect(decoded.in).toBe(0);
+    expect(decoded.out).toBe(0);
+    expect(decoded.cache).toBe(0);
+    expect(decoded.req).toBe(10);
+    expect(decoded.ctx).toBe(2000);
+  });
 });

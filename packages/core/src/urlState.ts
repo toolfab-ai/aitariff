@@ -52,6 +52,15 @@ export function encodeUrlState(state: UrlState): URLSearchParams {
   return params;
 }
 
+function readNumberParam(params: URLSearchParams, key: string): number | undefined {
+  const raw = params.get(key);
+  if (raw === null || raw.trim().length === 0) {
+    return undefined;
+  }
+  const value = Number(raw);
+  return Number.isFinite(value) ? value : undefined;
+}
+
 export function decodeUrlState(input: URLSearchParams | string): UrlState {
   const params = typeof input === "string" ? new URLSearchParams(input) : input;
   const state: UrlState = {};
@@ -71,28 +80,28 @@ export function decodeUrlState(input: URLSearchParams | string): UrlState {
     state.providers = providers.split(",").filter((s) => s.length > 0);
   }
 
-  const req = Number(params.get("req"));
-  if (Number.isFinite(req) && req > 0) {
+  const req = readNumberParam(params, "req");
+  if (req !== undefined && req > 0) {
     state.req = req;
   }
 
-  const inTok = Number(params.get("in"));
-  if (Number.isFinite(inTok) && inTok >= 0) {
+  const inTok = readNumberParam(params, "in");
+  if (inTok !== undefined && inTok >= 0) {
     state.in = inTok;
   }
 
-  const outTok = Number(params.get("out"));
-  if (Number.isFinite(outTok) && outTok >= 0) {
+  const outTok = readNumberParam(params, "out");
+  if (outTok !== undefined && outTok >= 0) {
     state.out = outTok;
   }
 
-  const cache = Number(params.get("cache"));
-  if (Number.isFinite(cache) && cache >= 0 && cache <= 0.95) {
+  const cache = readNumberParam(params, "cache");
+  if (cache !== undefined && cache >= 0 && cache <= 0.95) {
     state.cache = cache;
   }
 
-  const ctx = Number(params.get("ctx"));
-  if (Number.isFinite(ctx) && ctx > 0) {
+  const ctx = readNumberParam(params, "ctx");
+  if (ctx !== undefined && ctx > 0) {
     state.ctx = ctx;
   }
 
