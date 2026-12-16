@@ -8,7 +8,7 @@
   },
   "scripts": {
     "build": "pnpm -r build",
-    "test": "pnpm --filter @llm-comparator/core build && pnpm -r test",
+    "test": "pnpm --filter @llm-comparator/core build && pnpm --filter @llm-comparator/mcp build && pnpm -r test",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "typecheck": "pnpm --filter @llm-comparator/core build && pnpm -r typecheck"
