@@ -11,6 +11,11 @@ export {
   SEED_CANONICAL_REGISTRY,
   SEED_CANONICAL_RULES,
 } from "./canonical/seed.js";
+export {
+  DEFAULT_CATALOG_URL,
+  type FetchCatalogOptions,
+  fetchCatalog,
+} from "./fetch.js";
 export { normalizeCatalog } from "./normalize.js";
 export {
   type ArbitrageSpread,
