@@ -4,7 +4,8 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { createElement } from "react";
 import { SWRConfig } from "swr";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { CATALOG_SNAPSHOT_KEY, saveCatalogSnapshot } from "../src/catalog/snapshot.js";
 import { useModelCatalog } from "../src/catalog/useModelCatalog.js";
 
 vi.mock("@llm-comparator/core", async (importOriginal) => {
@@ -41,9 +42,35 @@ function wrapperWithFreshCache({ children }: { children: ReactNode }) {
   );
 }
 
+class MemoryStorage {
+  private store = new Map<string, string>();
+
+  getItem(key: string): string | null {
+    return this.store.get(key) ?? null;
+  }
+
+  setItem(key: string, value: string): void {
+    this.store.set(key, value);
+  }
+
+  removeItem(key: string): void {
+    this.store.delete(key);
+  }
+
+  clear(): void {
+    this.store.clear();
+  }
+}
+
 describe("useModelCatalog", () => {
   beforeEach(() => {
     fetchCatalogMock.mockReset();
+    const storage = new MemoryStorage();
+    vi.stubGlobal("localStorage", storage);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it("starts loading and resolves catalog data on success", async () => {
@@ -84,5 +111,30 @@ describe("useModelCatalog", () => {
     });
 
     expect(fetchCatalogMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("serves the cached snapshot while offline and reports the error", async () => {
+    const cached: Catalog = { ...catalogFixture, generatedAt: "2026-12-01T00:00:00.000Z" };
+    saveCatalogSnapshot(cached);
+    fetchCatalogMock.mockRejectedValue(new TypeError("Failed to fetch"));
+
+    const { result } = renderHook(() => useModelCatalog(), { wrapper: wrapperWithFreshCache });
+
+    expect(result.current.catalog).toEqual(cached);
+
+    await waitFor(() => expect(result.current.error).toBeInstanceOf(Error));
+
+    expect(result.current.catalog).toEqual(cached);
+    expect(result.current.isLoading).toBe(false);
+  });
+
+  it("saves the snapshot after a successful fetch", async () => {
+    fetchCatalogMock.mockResolvedValue(catalogFixture);
+
+    const { result } = renderHook(() => useModelCatalog(), { wrapper: wrapperWithFreshCache });
+    await waitFor(() => expect(result.current.catalog).toEqual(catalogFixture));
+
+    const stored = JSON.parse(localStorage.getItem(CATALOG_SNAPSHOT_KEY) ?? "null");
+    expect(stored.catalog).toEqual(catalogFixture);
   });
 });

@@ -1,5 +1,6 @@
 import { type Catalog, fetchCatalog } from "@llm-comparator/core";
 import useSWR from "swr";
+import { loadCatalogSnapshot, saveCatalogSnapshot } from "./snapshot.js";
 
 export const CATALOG_SWR_KEY = "aitariff:catalog";
 
@@ -15,10 +16,15 @@ export interface UseModelCatalogResult {
 }
 
 export function useModelCatalog(options: UseModelCatalogOptions = {}): UseModelCatalogResult {
+  const snapshot = loadCatalogSnapshot();
   const { data, error, isLoading, mutate } = useSWR<Catalog, Error>(
     CATALOG_SWR_KEY,
     () => fetchCatalog(),
-    { revalidateOnFocus: options.revalidateOnFocus ?? true },
+    {
+      revalidateOnFocus: options.revalidateOnFocus ?? true,
+      ...(snapshot ? { fallbackData: snapshot } : {}),
+      onSuccess: (catalog) => saveCatalogSnapshot(catalog),
+    },
   );
 
   return { catalog: data, isLoading, error, mutate };
