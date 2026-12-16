@@ -12,33 +12,59 @@ interface CompiledRule {
   regex: RegExp | null;
 }
 
-const CLOUD_VENDOR_PREFIX_RE = /^(?:anthropic|amazon|meta|mistral|cohere|ai21)\./;
-const DEEPSEEK_PREFIX_RE = /^deepseek\./;
-const VERSION_TAG_RE = /:\d+$/;
-const DATE_TAG_PATTERNS: RegExp[] = [/-\d{4}-\d{2}-\d{2}$/, /-\d{8}(?:-v\d+)?$/, /-\d{4}$/];
-const ROUTING_TAG_RE = /-(?:latest|default|versatile|fast-fp4|fast|turbo|preview)$/;
+export function fallbackCanonical(modelId: string): string {
+  let s = modelId.toLowerCase().trim();
 
-function stripRepeatedly(name: string, pattern: RegExp): string {
-  let current = name;
-  let next = current.replace(pattern, "");
-  while (next !== current) {
-    current = next;
-    next = current.replace(pattern, "");
-  }
-  return current;
-}
+  // 1. Take the trailing path segment after / (drops provider prefixes or org paths e.g. "azure_ai/", "cloudflare/@cf/")
+  const segments = s.split("/");
+  let base = segments[segments.length - 1] ?? s;
 
-function normalizeModelName(modelId: string): string {
-  const segments = modelId.split("/");
-  let name = (segments[segments.length - 1] ?? modelId).toLowerCase();
+  // 2. Normalize Docker/Ollama colon syntax: e.g. "gpt-oss:120b-cloud" -> "gpt-oss-120b-cloud"
+  base = base.replace(/:/g, "-");
 
-  name = name.replace(VERSION_TAG_RE, "");
-  name = name.replace(CLOUD_VENDOR_PREFIX_RE, "").replace(DEEPSEEK_PREFIX_RE, "deepseek-");
+  // 3. Drop leading vendor prefix dot/hyphen patterns:
+  // e.g. "openai.gpt-oss-120b" -> "gpt-oss-120b"
+  // e.g. "databricks-gpt-oss-120b" -> "gpt-oss-120b"
+  // e.g. "fw-gpt-oss-120b" -> "gpt-oss-120b"
+  base = base.replace(
+    /^(?:openai|anthropic|databricks|deepseek|meta|mistral|google|amazon|cohere|ai21|together|fireworks|fw|azure|bedrock|cloudflare|groq|qwen)[._-]/i,
+    "",
+  );
 
-  for (const pattern of DATE_TAG_PATTERNS) {
-    name = stripRepeatedly(name, pattern);
-  }
-  return stripRepeatedly(name, ROUTING_TAG_RE);
+  // 4. Drop publisher / org name duplicates:
+  base = base.replace(
+    /^(?:meta-llama|deepseek-ai|mistralai|google|qwen|anthropic)[._-]/i,
+    "",
+  );
+
+  // 5. Drop date stamps (-YYYYMMDD or -MMDD, e.g. -20241022, -0813, -0731, -1017)
+  base = base.replace(/-\d{8}$/, "");
+  base = base.replace(/-\d{4}$/, "");
+
+  // 6. Drop quantization and format tags:
+  // -mxfp-gguf, -mxfp4-gguf, -mxfp, -gguf, -awq, -gptq, -exl2, -fp8, -fp16, -bf16, -int4, -int8, -bnb
+  base = base.replace(
+    /-(?:mxfp\d*|gguf|awq|gptq|exl2|fp\d+|bf\d+|int\d+|bnb)(?:-(?:gguf|awq|gptq))?$/i,
+    "",
+  );
+  base = base.replace(/-(?:mxfp\d*|gguf)$/i, "");
+
+  // 7. Drop hosting tier & delivery suffixes:
+  // -maas, -cloud, -ultra, -fast, -fast-fp4, -turbo, -versatile, -latest, -default, -preview, -online, -free
+  base = base.replace(
+    /-(?:maas|cloud|ultra|fast|fast-fp4|turbo|versatile|latest|default|preview|online|free)$/i,
+    "",
+  );
+  base = base.replace(/-instruct-turbo$/, "-instruct");
+  base = base.replace(/-turbo$/, "");
+
+  // 8. Drop trailing revision indices (-1, -2, etc.)
+  base = base.replace(/-\d+$/, "");
+
+  // 9. Clean up double dashes or trailing hyphens
+  base = base.replace(/-+/g, "-").replace(/^-|-$/g, "");
+
+  return base;
 }
 
 export class CanonicalRegistry {
@@ -63,18 +89,9 @@ export class CanonicalRegistry {
   }
 
   resolveCanonical(modelId: string): string {
-    const explicit = this.matchRules(modelId);
-    if (explicit !== undefined) {
-      return explicit;
-    }
-
-    const baseName = normalizeModelName(modelId);
-    return this.matchRules(baseName) ?? baseName;
-  }
-
-  private matchRules(modelId: string): string | undefined {
     const lowerId = modelId.toLowerCase();
 
+    // 1. Check explicit rules against raw modelId
     for (const rule of this.compiledRules) {
       if (rule.regex?.test(modelId)) {
         return rule.canonical;
@@ -86,6 +103,22 @@ export class CanonicalRegistry {
       }
     }
 
-    return undefined;
+    // 2. Perform fallback normalization
+    const cleaned = fallbackCanonical(modelId);
+
+    // 3. Re-check explicit rules against cleaned slug
+    for (const rule of this.compiledRules) {
+      if (rule.regex?.test(cleaned)) {
+        return rule.canonical;
+      }
+      for (const sub of rule.substrings) {
+        if (cleaned.includes(sub)) {
+          return rule.canonical;
+        }
+      }
+    }
+
+    // 4. Fallback to cleaned base name
+    return cleaned;
   }
 }

@@ -2,6 +2,30 @@ import { CanonicalRegistry, type CanonicalRule } from "./registry.js";
 
 export const SEED_CANONICAL_RULES: CanonicalRule[] = [
   {
+    canonical: "gpt-oss-safeguard-120b",
+    matches: {
+      regex: "gpt-oss[-:.]?safeguard[-:.]?120b",
+    },
+  },
+  {
+    canonical: "gpt-oss-safeguard-20b",
+    matches: {
+      regex: "gpt-oss[-:.]?safeguard[-:.]?20b",
+    },
+  },
+  {
+    canonical: "gpt-oss-120b",
+    matches: {
+      regex: "gpt-oss[-:.]?120b",
+    },
+  },
+  {
+    canonical: "gpt-oss-20b",
+    matches: {
+      regex: "gpt-oss[-:.]?20b",
+    },
+  },
+  {
     canonical: "llama-3.3-70b-instruct",
     matches: {
       substrings: ["llama-3.3-70b", "llama-v3p3-70b", "meta-llama-3.3-70b"],
