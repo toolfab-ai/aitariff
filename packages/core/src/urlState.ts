@@ -52,13 +52,20 @@ export function encodeUrlState(state: UrlState): URLSearchParams {
   return params;
 }
 
-function readNumberParam(params: URLSearchParams, key: string): number | undefined {
+function readNumberParam(
+  params: URLSearchParams,
+  key: string,
+  min?: number,
+  max?: number,
+): number | undefined {
+  if (!params.has(key)) return undefined;
   const raw = params.get(key);
-  if (raw === null || raw.trim().length === 0) {
-    return undefined;
-  }
-  const value = Number(raw);
-  return Number.isFinite(value) ? value : undefined;
+  if (raw === null || raw.trim() === "") return undefined;
+  const num = Number(raw);
+  if (!Number.isFinite(num)) return undefined;
+  if (min !== undefined && num < min) return undefined;
+  if (max !== undefined && num > max) return undefined;
+  return num;
 }
 
 export function decodeUrlState(input: URLSearchParams | string): UrlState {
@@ -80,30 +87,11 @@ export function decodeUrlState(input: URLSearchParams | string): UrlState {
     state.providers = providers.split(",").filter((s) => s.length > 0);
   }
 
-  const req = readNumberParam(params, "req");
-  if (req !== undefined && req > 0) {
-    state.req = req;
-  }
-
-  const inTok = readNumberParam(params, "in");
-  if (inTok !== undefined && inTok >= 0) {
-    state.in = inTok;
-  }
-
-  const outTok = readNumberParam(params, "out");
-  if (outTok !== undefined && outTok >= 0) {
-    state.out = outTok;
-  }
-
-  const cache = readNumberParam(params, "cache");
-  if (cache !== undefined && cache >= 0 && cache <= 0.95) {
-    state.cache = cache;
-  }
-
-  const ctx = readNumberParam(params, "ctx");
-  if (ctx !== undefined && ctx > 0) {
-    state.ctx = ctx;
-  }
+  state.req = readNumberParam(params, "req", 1);
+  state.in = readNumberParam(params, "in", 0);
+  state.out = readNumberParam(params, "out", 0);
+  state.cache = readNumberParam(params, "cache", 0, 0.95);
+  state.ctx = readNumberParam(params, "ctx", 1);
 
   const sort = params.get("sort");
   if (sort === "input" || sort === "output" || sort === "blended") {
