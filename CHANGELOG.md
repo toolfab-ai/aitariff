@@ -1,0 +1,30 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+- Monorepo workspace setup using pnpm workspaces with `@llm-comparator/core`, `@llm-comparator/web`, and `@llm-comparator/mcp`.
+- Pure TypeScript core calculation and normalization engine (`@llm-comparator/core`):
+  - Canonical `ModelPrice`, `Catalog`, and `WorkloadInput` schemas with Zod runtime validation.
+  - Rate conversion utilities (`perTokenToPerM`, `perMToTokens`) preserving IEEE 754 precision.
+  - High-fidelity compound workload bill calculator (`computeMonthlyBill`) factoring in uncached input, cached input read discounts, and output costs.
+  - 3:1 blended price calculator (`blendedPrice`), ascending monthly bill sorting (`rankByMonthlyBill`), and cross-host arbitrage spread metrics (`arbitrageSpread`).
+  - Extensible `LiteLLMAdapter` ingesting LiteLLM pricing catalog, dereferencing multi-hop aliases with cycle detection, and filtering non-conversational modalities.
+  - Canonical alias registry and seed definitions for top open-weight and proprietary models (Llama 3.3 70B, DeepSeek V3/R1, Claude 3.5 Sonnet, GPT-4o, etc.).
+  - In-memory query engine (`searchModels`, `filterModels`, `sortModels`) delivering sub-5ms query performance on 3,000+ items.
+  - URL state codec (`encodeUrlState`, `decodeUrlState`) for lossless query parameter serialization.
+- Vite + React SPA (`@llm-comparator/web`):
+  - SWR catalog loader hook with offline `localStorage` snapshot persistence and background revalidation.
+  - Canonical model arbitrage cards with expandable per-host breakdown tables.
+  - Workload calculator with live sliders and 4 standard presets (*Chatbot*, *RAG / Agent*, *Code Generation*, *Document Extraction*).
+  - Multi-facet filter panel with live search, provider multi-select, vision toggle, and context window slider.
+  - "Show Your Work" formula audit modal decomposing individual cost components with arithmetic substitutions.
+  - Bidirectional browser URL parameter synchronization via `useUrlState`.
+- Local stdio Model Context Protocol (MCP) tool package (`@llm-comparator/mcp`):
+  - `compare_models` tool for comparing provider pricing and spread for canonical models.
+  - `calculate_workload` tool for estimating monthly bills across hosts for a custom workload.
