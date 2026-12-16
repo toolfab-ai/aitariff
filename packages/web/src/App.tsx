@@ -47,7 +47,13 @@ export function App(): React.JSX.Element {
   const sortField: SortField = urlState.sort ?? "blended";
   const sortDir: SortDirection = urlState.dir ?? "asc";
 
-  const workload: WorkloadInput = useMemo(
+  const isCustomWorkload =
+    urlState.req !== undefined ||
+    urlState.in !== undefined ||
+    urlState.out !== undefined ||
+    urlState.cache !== undefined;
+
+  const activeWorkload: WorkloadInput = useMemo(
     () => ({
       requestsPerMonth: urlState.req ?? DEFAULT_WORKLOAD.requestsPerMonth,
       inputTokens: urlState.in ?? DEFAULT_WORKLOAD.inputTokens,
@@ -92,6 +98,15 @@ export function App(): React.JSX.Element {
     setUrlState({ providers: next.length > 0 ? next : undefined });
   };
 
+  const handleResetWorkload = () => {
+    setUrlState({
+      req: undefined,
+      in: undefined,
+      out: undefined,
+      cache: undefined,
+    });
+  };
+
   return (
     <div className="min-h-screen bg-zinc-50 font-sans text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100">
       <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-8">
@@ -128,7 +143,7 @@ export function App(): React.JSX.Element {
               type="button"
               onClick={toggleTheme}
               aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-600 shadow-sm transition hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-600 shadow-2xs transition hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
             >
               {theme === "dark" ? (
                 <Sun aria-hidden className="size-4" />
@@ -140,7 +155,8 @@ export function App(): React.JSX.Element {
         </header>
 
         <WorkloadCalculator
-          workload={workload}
+          workload={activeWorkload}
+          isCustomWorkload={isCustomWorkload}
           onChange={(w) =>
             setUrlState({
               req: w.requestsPerMonth,
@@ -149,6 +165,7 @@ export function App(): React.JSX.Element {
               cache: w.cacheHitRate,
             })
           }
+          onReset={handleResetWorkload}
         />
 
         <div className="space-y-3">
@@ -183,7 +200,7 @@ export function App(): React.JSX.Element {
 
           <ModelTable
             models={displayedModels}
-            workload={workload}
+            workload={isCustomWorkload ? activeWorkload : undefined}
             onSelectBill={(bill, price) => setSelectedAudit({ bill, price })}
           />
         </main>
@@ -192,7 +209,7 @@ export function App(): React.JSX.Element {
           <FormulaAuditModal
             bill={selectedAudit.bill}
             price={selectedAudit.price}
-            workload={workload}
+            workload={activeWorkload}
             onClose={() => setSelectedAudit(null)}
           />
         )}

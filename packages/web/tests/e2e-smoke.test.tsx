@@ -7,7 +7,8 @@ describe("App component smoke test", () => {
     render(<App />);
 
     expect(screen.getByText(/AITariff/i)).toBeDefined();
-    expect(screen.getByText(/Workload Cost Modeling/i)).toBeDefined();
+    expect(screen.getByText(/Workload Bill Simulation/i)).toBeDefined();
+    expect(screen.getByText(/Standard Rates \(\$\/1M\) Active/i)).toBeDefined();
     expect(screen.getByText(/Chatbot/i)).toBeDefined();
     expect(screen.getByText(/RAG \/ Agent/i)).toBeDefined();
   });

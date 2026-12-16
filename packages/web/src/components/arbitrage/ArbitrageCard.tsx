@@ -4,14 +4,14 @@ import {
   type WorkloadBillResult,
   type WorkloadInput,
 } from "@llm-comparator/core";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { formatRate, formatUsd, ProviderBreakdownTable } from "./ProviderBreakdownTable.js";
 
 export interface ArbitrageCardProps {
   canonicalName: string;
   hosts: ModelPrice[];
-  workload: WorkloadInput;
+  workload?: WorkloadInput | undefined;
   onSelectBill?: ((bill: WorkloadBillResult, price: ModelPrice) => void) | undefined;
 }
 
@@ -26,55 +26,79 @@ export function ArbitrageCard({
 
   return (
     <article
-      className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm transition hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900"
+      className="rounded-xl border border-zinc-200/80 bg-white p-4 shadow-xs transition hover:border-zinc-300 dark:border-zinc-800/80 dark:bg-zinc-900/60 dark:hover:border-zinc-700"
       data-canonical={canonicalName}
     >
-      <header className="flex flex-wrap items-center justify-between gap-4 p-4">
-        <div className="min-w-0">
-          <h3 className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-            {canonicalName}
-          </h3>
-          <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <h3 className="font-semibold text-zinc-900 text-sm tracking-tight dark:text-zinc-100">
+              {canonicalName}
+            </h3>
+            <span className="rounded-full border border-zinc-200 bg-zinc-50 px-2 py-0.5 font-medium text-[11px] text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+              {spread.hostCount} {spread.hostCount === 1 ? "host" : "hosts"}
+            </span>
+          </div>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">
             Cheapest:{" "}
-            <strong className="font-semibold text-zinc-800 dark:text-zinc-200">
+            <strong className="font-medium text-emerald-600 dark:text-emerald-400">
               {spread.cheapestProvider}
             </strong>{" "}
-            at <span className="font-mono">{formatUsd(spread.minMonthlyCost)}/mo</span>
+            at{" "}
+            {workload
+              ? `${formatUsd(spread.minMonthlyCost)}/mo`
+              : `${formatRate(spread.minMonthlyCost)} / 1M`}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span
-            className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 font-semibold text-emerald-700 ring-1 ring-emerald-600/20 ring-inset dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-400/20"
-            data-spread={spread.spreadPercentage}
-          >
-            {Math.round(spread.spreadPercentage)}% spread
-          </span>
-          <span className="inline-flex items-center rounded-full bg-zinc-100 px-2.5 py-0.5 font-medium text-zinc-600 ring-1 ring-zinc-500/10 ring-inset dark:bg-zinc-800 dark:text-zinc-300 dark:ring-zinc-400/10">
-            {spread.hostCount} {spread.hostCount === 1 ? "host" : "hosts"}
-          </span>
-          <span className="font-mono text-zinc-500 dark:text-zinc-400">
-            {formatRate(spread.minMonthlyCost)} – {formatRate(spread.maxMonthlyCost)}
-          </span>
+
+        <div className="flex items-center gap-4 sm:gap-6">
+          <div className="text-right">
+            <div className="text-[11px] text-zinc-400 dark:text-zinc-500">Spread Variance</div>
+            <span
+              className={`inline-block font-bold text-xs ${
+                spread.spreadPercentage > 50
+                  ? "text-amber-600 dark:text-amber-400"
+                  : "text-zinc-700 dark:text-zinc-300"
+              }`}
+            >
+              {Math.round(spread.spreadPercentage)}% spread
+            </span>
+          </div>
+
+          <div className="min-w-[110px] text-right">
+            <div className="text-[11px] text-zinc-400 dark:text-zinc-500">
+              {workload ? "Monthly Bill" : "Blended Rate (3:1)"}
+            </div>
+            <div className="font-bold font-mono text-sm text-zinc-900 dark:text-zinc-100">
+              {formatRate(spread.minMonthlyCost)}
+              {spread.minMonthlyCost !== spread.maxMonthlyCost && (
+                <span className="ml-1 font-normal font-sans text-xs text-zinc-400">
+                  – {formatRate(spread.maxMonthlyCost)}
+                </span>
+              )}
+              {!workload && (
+                <span className="ml-1 text-[11px] font-sans font-normal text-zinc-400">/ 1M</span>
+              )}
+            </div>
+          </div>
+
           <button
             type="button"
+            className="flex cursor-pointer items-center gap-1 rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 font-medium text-xs text-zinc-700 shadow-2xs transition hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 dark:hover:text-zinc-100"
             aria-expanded={expanded}
             onClick={() => setExpanded((prev) => !prev)}
-            className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-zinc-200 bg-white px-2.5 py-1 font-medium text-zinc-700 shadow-sm transition hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
           >
-            {expanded ? "Hide hosts" : "View hosts"}
-            {expanded ? (
-              <ChevronUp aria-hidden className="size-3.5" />
-            ) : (
-              <ChevronDown aria-hidden className="size-3.5" />
-            )}
+            <span>{expanded ? "Hide hosts" : "View hosts"}</span>
+            <ChevronDown
+              aria-hidden
+              className={`size-3.5 transition-transform duration-150 ${expanded ? "rotate-180" : ""}`}
+            />
           </button>
         </div>
       </header>
 
       {expanded && (
-        <div className="border-t border-zinc-200 bg-zinc-50/60 dark:border-zinc-800 dark:bg-zinc-950/40">
-          <ProviderBreakdownTable hosts={hosts} workload={workload} onSelectBill={onSelectBill} />
-        </div>
+        <ProviderBreakdownTable hosts={hosts} workload={workload} onSelectBill={onSelectBill} />
       )}
     </article>
   );

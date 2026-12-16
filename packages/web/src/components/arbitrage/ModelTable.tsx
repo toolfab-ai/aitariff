@@ -3,7 +3,7 @@ import { ArbitrageCard } from "./ArbitrageCard.js";
 
 export interface ModelTableProps {
   models: ModelPrice[];
-  workload: WorkloadInput;
+  workload?: WorkloadInput | undefined;
   onSelectBill?: ((bill: WorkloadBillResult, price: ModelPrice) => void) | undefined;
 }
 

@@ -1,25 +1,43 @@
 import type { WorkloadInput } from "@llm-comparator/core";
+import { Calculator, RotateCcw } from "lucide-react";
 import { WORKLOAD_PRESETS } from "./presets.js";
-
-export interface WorkloadCalculatorProps {
-  workload: WorkloadInput;
-  onChange: (updated: WorkloadInput) => void;
-}
 
 const SLIDER_CLASS = "w-full cursor-pointer accent-zinc-900 dark:accent-zinc-100";
 
+export interface WorkloadCalculatorProps {
+  workload: WorkloadInput;
+  isCustomWorkload: boolean;
+  onChange: (updated: WorkloadInput) => void;
+  onReset: () => void;
+}
+
 export function WorkloadCalculator({
   workload,
+  isCustomWorkload,
   onChange,
+  onReset,
 }: WorkloadCalculatorProps): React.JSX.Element {
   return (
-    <div className="space-y-4 rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+    <div className="space-y-4 rounded-xl border border-zinc-200 bg-white p-4 shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-3 dark:border-zinc-800">
-        <h4 className="text-xs font-semibold tracking-wider text-zinc-500 uppercase dark:text-zinc-400">
-          Workload Cost Modeling
-        </h4>
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-xs text-zinc-400 dark:text-zinc-500">Presets</span>
+        <div className="flex items-center gap-2">
+          <Calculator className="size-4 text-zinc-500" />
+          <h4 className="text-xs font-semibold tracking-wider text-zinc-500 uppercase dark:text-zinc-400">
+            Workload Bill Simulation
+          </h4>
+          {!isCustomWorkload ? (
+            <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[10px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
+              Standard Rates ($/1M) Active
+            </span>
+          ) : (
+            <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-medium text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+              Monthly Bill Modeling Active
+            </span>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs text-zinc-400 dark:text-zinc-500">Presets:</span>
           {WORKLOAD_PRESETS.map((preset) => (
             <button
               type="button"
@@ -31,8 +49,26 @@ export function WorkloadCalculator({
               {preset.name}
             </button>
           ))}
+          {isCustomWorkload && (
+            <button
+              type="button"
+              onClick={onReset}
+              className="flex cursor-pointer items-center gap-1 rounded-md border border-zinc-200 bg-white px-2 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400"
+              title="Reset to standard rates per 1M tokens"
+            >
+              <RotateCcw className="size-3" />
+              <span>Reset ($/1M)</span>
+            </button>
+          )}
         </div>
       </div>
+
+      {!isCustomWorkload && (
+        <div className="text-xs text-zinc-500 dark:text-zinc-400">
+          Showing standard vendor pricing per 1M tokens. Adjust sliders or select a preset to
+          simulate monthly bills for your specific volume and prompt caching hit rate.
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-4 text-xs sm:grid-cols-2 lg:grid-cols-4">
         <div>
@@ -113,7 +149,7 @@ export function WorkloadCalculator({
         <div>
           <label className="mb-1 block text-zinc-500 dark:text-zinc-400" htmlFor="cache-hit-slider">
             Prompt Cache Hit:{" "}
-            <span className="font-mono font-semibold text-emerald-600 tabular-nums dark:text-emerald-400">
+            <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
               {(workload.cacheHitRate * 100).toFixed(0)}%
             </span>
           </label>
@@ -130,7 +166,7 @@ export function WorkloadCalculator({
                 cacheHitRate: Math.min(0.95, Math.max(0, Number(e.target.value))),
               })
             }
-            className="w-full cursor-pointer accent-emerald-600 dark:accent-emerald-400"
+            className={SLIDER_CLASS}
           />
         </div>
       </div>
