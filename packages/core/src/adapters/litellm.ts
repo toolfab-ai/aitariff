@@ -7,6 +7,7 @@ type Parsed<T> = { ok: true; value: T } | { ok: false; reason: string };
 
 const SAMPLE_SPEC_KEY = "sample_spec";
 const PAYLOAD_ID = "<payload>";
+const ALLOWED_MODES = new Set(["chat", "completion"]);
 
 export class LiteLLMAdapter implements CatalogAdapter<unknown> {
   parse(raw: unknown): AdapterResult {
@@ -17,12 +18,38 @@ export class LiteLLMAdapter implements CatalogAdapter<unknown> {
     const models: ModelPrice[] = [];
     const skipped: AdapterResult["skipped"] = [];
 
+    // First pass: dereference aliases and resolve ground entries
+    const resolvedEntries = new Map<string, RawEntry>();
+
     for (const [id, entry] of Object.entries(raw)) {
       if (id === SAMPLE_SPEC_KEY) continue;
       if (!isRecord(entry)) {
         skipped.push({ id, reason: "Entry is not an object" });
         continue;
       }
+
+      if (typeof entry.alias_of === "string") {
+        const resolution = dereferenceAlias(id, raw);
+        if (!resolution.ok) {
+          skipped.push({ id, reason: resolution.reason });
+          continue;
+        }
+        resolvedEntries.set(id, resolution.value);
+      } else {
+        resolvedEntries.set(id, entry);
+      }
+    }
+
+    // Second pass: map to ModelPrice or report skip reasons
+    for (const [id, entry] of resolvedEntries.entries()) {
+      if (typeof entry.mode !== "string" || !ALLOWED_MODES.has(entry.mode)) {
+        skipped.push({
+          id,
+          reason: `Skipped non-conversational mode: ${String(entry.mode)}`,
+        });
+        continue;
+      }
+
       const mapped = toModelPrice(id, entry);
       if (mapped.ok) {
         models.push(mapped.value);
@@ -35,11 +62,29 @@ export class LiteLLMAdapter implements CatalogAdapter<unknown> {
   }
 }
 
-function toModelPrice(id: string, entry: RawEntry): Parsed<ModelPrice> {
-  if (typeof entry.mode !== "string" || entry.mode.length === 0) {
-    return { ok: false, reason: "Missing or invalid mode" };
-  }
+function dereferenceAlias(startId: string, raw: Record<string, unknown>): Parsed<RawEntry> {
+  let currentId = startId;
+  const visited = new Set<string>([startId]);
 
+  while (true) {
+    const entry = raw[currentId];
+    if (!isRecord(entry)) {
+      return { ok: false, reason: `Dangling alias_of target: ${currentId}` };
+    }
+
+    if (typeof entry.alias_of !== "string") {
+      return { ok: true, value: entry };
+    }
+
+    currentId = entry.alias_of;
+    if (visited.has(currentId)) {
+      return { ok: false, reason: `Circular alias_of detected: ${startId} -> ${currentId}` };
+    }
+    visited.add(currentId);
+  }
+}
+
+function toModelPrice(id: string, entry: RawEntry): Parsed<ModelPrice> {
   const input = readNumber(entry, "input_cost_per_token");
   if (!input.ok) return input;
   const output = readNumber(entry, "output_cost_per_token");
@@ -67,7 +112,7 @@ function toModelPrice(id: string, entry: RawEntry): Parsed<ModelPrice> {
       contextLength: context.value ?? 0,
       modalities: entry.supports_vision === true ? ["text", "vision"] : ["text"],
       supportsFunctionCalling: Boolean(entry.supports_function_calling),
-      mode: entry.mode,
+      mode: entry.mode as string,
     },
   };
 }

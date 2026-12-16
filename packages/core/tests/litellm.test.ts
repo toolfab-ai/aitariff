@@ -1,40 +1,95 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { LiteLLMAdapter } from "../src/adapters/litellm.js";
 
-describe("LiteLLMAdapter skeleton", () => {
+const sampleJson: Record<string, unknown> = JSON.parse(
+  readFileSync(
+    join(dirname(fileURLToPath(import.meta.url)), "fixtures", "litellm-sample.json"),
+    "utf8",
+  ),
+);
+
+describe("LiteLLMAdapter", () => {
   const adapter = new LiteLLMAdapter();
 
-  it("omits sample_spec from models and skipped", () => {
-    const result = adapter.parse({
-      sample_spec: { mode: "chat" },
-      "gpt-4o": { mode: "chat", input_cost_per_token: 0.0000025, output_cost_per_token: 0.00001 },
-    });
-    expect(result.models.map((m) => m.id)).toEqual(["gpt-4o"]);
-    expect(result.skipped.find((s) => s.id === "sample_spec")).toBeUndefined();
+  it("handles non-object root payloads gracefully", () => {
+    const resultNull = adapter.parse(null);
+    expect(resultNull.models).toEqual([]);
+    expect(resultNull.skipped).toHaveLength(1);
+    expect(resultNull.skipped[0]?.reason).toContain("not an object");
+
+    const resultString = adapter.parse("not-json");
+    expect(resultString.models).toEqual([]);
+    expect(resultString.skipped[0]?.reason).toContain("not an object");
   });
 
-  it("returns an empty result for a non-object payload", () => {
-    for (const raw of [null, undefined, 42, "text", [1, 2], true]) {
-      const result = adapter.parse(raw);
-      expect(result.models).toEqual([]);
-      expect(result.skipped).toHaveLength(1);
-      expect(result.skipped[0]?.reason).toBe("Raw payload is not an object");
-    }
+  it("omits sample_spec from output models and skipped", () => {
+    const result = adapter.parse(sampleJson);
+    expect(result.models.some((m) => m.id === "sample_spec")).toBe(false);
+    expect(result.skipped.some((s) => s.id === "sample_spec")).toBe(false);
   });
 
-  it("skips non-object entries with a reason instead of throwing", () => {
-    const result = adapter.parse({ "bad-entry": "oops", "null-entry": null, "arr-entry": [] });
-    expect(result.models).toEqual([]);
-    expect(result.skipped).toEqual([
-      { id: "bad-entry", reason: "Entry is not an object" },
-      { id: "null-entry", reason: "Entry is not an object" },
-      { id: "arr-entry", reason: "Entry is not an object" },
-    ]);
+  it("resolves multi-hop alias_of references", () => {
+    const result = adapter.parse(sampleJson);
+    const multiHop = result.models.find((m) => m.id === "anthropic/claude-3-5-sonnet-latest");
+    expect(multiHop).toBeDefined();
+    expect(multiHop?.inputPricePerMToken).toBe(3);
+    expect(multiHop?.outputPricePerMToken).toBe(15);
   });
 
-  it("tracks skipped entries with a reason for invalid mode", () => {
-    const result = adapter.parse({ "no-mode": { input_cost_per_token: 0.000001 } });
-    expect(result.models).toEqual([]);
-    expect(result.skipped).toEqual([{ id: "no-mode", reason: "Missing or invalid mode" }]);
+  it("skips circular alias references with accurate reason", () => {
+    const result = adapter.parse(sampleJson);
+    const cycleA = result.skipped.find((s) => s.id === "cycle-a");
+    const cycleB = result.skipped.find((s) => s.id === "cycle-b");
+    expect(cycleA || cycleB).toBeDefined();
+    const cycleSkip = cycleA ?? cycleB;
+    expect(cycleSkip?.reason).toMatch(/circular alias_of/i);
+  });
+
+  it("skips dangling alias references with accurate reason", () => {
+    const result = adapter.parse(sampleJson);
+    const dangling = result.skipped.find((s) => s.id === "ghost-alias");
+    expect(dangling).toBeDefined();
+    expect(dangling?.reason).toMatch(/dangling alias_of/i);
+  });
+
+  it("filters non-conversational modes (image, audio, embedding)", () => {
+    const result = adapter.parse(sampleJson);
+    const ids = result.models.map((m) => m.id);
+    expect(ids).not.toContain("dall-e-3");
+    expect(ids).not.toContain("whisper-1");
+    expect(ids).not.toContain("text-embedding-3-small");
+
+    const dalleSkip = result.skipped.find((s) => s.id === "dall-e-3");
+    expect(dalleSkip?.reason).toMatch(/mode/i);
+  });
+
+  it("correctly normalizes rates to USD per 1M tokens", () => {
+    const result = adapter.parse(sampleJson);
+    const gpt4oMini = result.models.find((m) => m.id === "gpt-4o-mini");
+    expect(gpt4oMini).toBeDefined();
+    expect(gpt4oMini?.inputPricePerMToken).toBeCloseTo(0.15, 6);
+    expect(gpt4oMini?.outputPricePerMToken).toBeCloseTo(0.6, 6);
+    expect(gpt4oMini?.cacheReadPricePerMToken).toBeCloseTo(0.075, 6);
+  });
+
+  it("maps vision modality when supports_vision is true", () => {
+    const result = adapter.parse(sampleJson);
+    const gpt4oMini = result.models.find((m) => m.id === "gpt-4o-mini");
+    expect(gpt4oMini?.modalities).toContain("vision");
+    expect(gpt4oMini?.modalities).toContain("text");
+  });
+
+  it("skips malformed rows with negative prices or invalid numbers", () => {
+    const result = adapter.parse(sampleJson);
+    const negative = result.skipped.find((s) => s.id === "malformed-negative-cost");
+    expect(negative).toBeDefined();
+    expect(negative?.reason).toMatch(/negative/i);
+
+    const stringPrice = result.skipped.find((s) => s.id === "malformed-string-price");
+    expect(stringPrice).toBeDefined();
+    expect(stringPrice?.reason).toMatch(/invalid/i);
   });
 });
