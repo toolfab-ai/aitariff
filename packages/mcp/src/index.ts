@@ -2,12 +2,13 @@
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { createServer } from "./server.js";
 
-async function main(): Promise<void> {
+async function main() {
   const server = createServer();
-  await server.connect(new StdioServerTransport());
+  const transport = new StdioServerTransport();
+  await server.connect(transport);
 }
 
-main().catch((error: unknown) => {
-  console.error("aitariff-mcp failed to start:", error);
+main().catch((err) => {
+  console.error("Fatal error starting AITariff MCP server:", err);
   process.exit(1);
 });
