@@ -1,6 +1,11 @@
 export const CORE_PACKAGE_NAME = "@llm-comparator/core" as const;
 
 export {
+  CatalogSchema,
+  ModelPriceSchema,
+  WorkloadInputSchema,
+} from "./schemas.js";
+export {
   CATALOG_SCHEMA_VERSION,
   type Catalog,
   type ModelPrice,
