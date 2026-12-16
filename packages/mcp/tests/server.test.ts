@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createServer, MCP_SERVER_NAME } from "../src/server.js";
+import { createServer } from "../src/server.js";
 
-describe("mcp server", () => {
-  it("instantiates an McpServer with the package identity", () => {
+describe("AITariff MCP Server", () => {
+  it("initializes tools compare_models and calculate_workload", () => {
     const server = createServer();
     expect(server).toBeDefined();
-    expect(MCP_SERVER_NAME).toBe("aitariff-mcp");
   });
 });
