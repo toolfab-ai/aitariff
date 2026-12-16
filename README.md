@@ -63,6 +63,10 @@ pnpm --filter @llm-comparator/web dev
 
 Open your browser at `http://localhost:5173`.
 
+### Manual Verification
+
+For full manual verification steps and the verification checklist, refer to [`docs/manual-verification.md`](docs/manual-verification.md).
+
 ### Running the MCP Tool (Stdio)
 
 The `@llm-comparator/mcp` server can be executed locally over stdio:

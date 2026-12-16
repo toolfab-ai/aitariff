@@ -28,3 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Local stdio Model Context Protocol (MCP) tool package (`@llm-comparator/mcp`):
   - `compare_models` tool for comparing provider pricing and spread for canonical models.
   - `calculate_workload` tool for estimating monthly bills across hosts for a custom workload.
+- Comprehensive manual verification guide and checklist (`docs/manual-verification.md`).
+- GitHub Actions CI workflow (`.github/workflows/ci.yml`) for linting, typechecking, testing, and building.
+
+### Fixed
+- Fixed canonical arbitrage card ordering in `ModelTable` to preserve user-selected sort criteria.
+- Updated `ModelTable.test.tsx` test fixtures to match `ModelPrice` schema specifications.
