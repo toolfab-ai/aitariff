@@ -60,7 +60,7 @@ export function buildBreakdownRows(
       .sort(
         (a, b) =>
           (a.bill?.totalMonthlyCost ?? 0) - (b.bill?.totalMonthlyCost ?? 0) ||
-          a.price.provider.localeCompare(b.price.provider),
+          a.price.id.localeCompare(b.price.id),
       );
   }
 
@@ -69,7 +69,7 @@ export function buildBreakdownRows(
       price,
       blended: blendedPrice(price),
     }))
-    .sort((a, b) => a.blended - b.blended || a.price.provider.localeCompare(b.price.provider));
+    .sort((a, b) => a.blended - b.blended || a.price.id.localeCompare(b.price.id));
 }
 
 export function ProviderBreakdownTable({
@@ -84,6 +84,9 @@ export function ProviderBreakdownTable({
       <table className="w-full border-collapse text-left text-xs">
         <thead>
           <tr className="border-b border-zinc-200 bg-zinc-50/75 font-semibold text-zinc-500 uppercase dark:border-zinc-800 dark:bg-zinc-800/40 dark:text-zinc-400">
+            <th scope="col" className="px-3 py-2.5">
+              Model
+            </th>
             <th scope="col" className="px-3 py-2.5">
               Provider
             </th>
@@ -110,7 +113,12 @@ export function ProviderBreakdownTable({
               key={row.price.id}
               className="transition-colors hover:bg-zinc-50/80 dark:hover:bg-zinc-800/30"
             >
-              <td className="px-3 py-2 font-sans font-medium text-zinc-900 dark:text-zinc-100">
+              <td className="px-3 py-2 font-sans text-zinc-900 dark:text-zinc-100">
+                <div className="break-all font-mono font-medium" title={row.price.id}>
+                  {row.price.id}
+                </div>
+              </td>
+              <td className="px-3 py-2 font-sans text-zinc-500 dark:text-zinc-400">
                 {row.price.provider}
               </td>
               <td className="px-3 py-2">{formatRate(row.price.inputPricePerMToken)}</td>

@@ -15,7 +15,7 @@ export function ModelTable({ models, workload, onSelectBill }: ModelTableProps) 
     grouped.set(model.canonicalName, list);
   }
 
-  const canonicalGroups = Array.from(grouped.entries()).sort(([a], [b]) => a.localeCompare(b));
+  const canonicalGroups = Array.from(grouped.entries());
 
   if (canonicalGroups.length === 0) {
     return (
