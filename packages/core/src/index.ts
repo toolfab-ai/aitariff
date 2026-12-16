@@ -2,6 +2,14 @@ export const CORE_PACKAGE_NAME = "@llm-comparator/core" as const;
 
 export { computeMonthlyBill } from "./calculator.js";
 export {
+  type ArbitrageSpread,
+  arbitrageSpread,
+  BLENDED_INPUT_WEIGHT,
+  BLENDED_OUTPUT_WEIGHT,
+  blendedPrice,
+  rankByMonthlyBill,
+} from "./ranking.js";
+export {
   CatalogSchema,
   ModelPriceSchema,
   WorkloadInputSchema,
