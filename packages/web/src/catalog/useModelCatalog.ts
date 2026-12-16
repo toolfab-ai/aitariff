@@ -1,4 +1,5 @@
 import { type Catalog, fetchCatalog } from "@llm-comparator/core";
+import { useState } from "react";
 import useSWR from "swr";
 import { loadCatalogSnapshot, saveCatalogSnapshot } from "./snapshot.js";
 
@@ -16,7 +17,7 @@ export interface UseModelCatalogResult {
 }
 
 export function useModelCatalog(options: UseModelCatalogOptions = {}): UseModelCatalogResult {
-  const snapshot = loadCatalogSnapshot();
+  const [snapshot] = useState(() => loadCatalogSnapshot());
   const { data, error, isLoading, mutate } = useSWR<Catalog, Error>(
     CATALOG_SWR_KEY,
     () => fetchCatalog(),
