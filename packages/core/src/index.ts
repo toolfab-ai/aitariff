@@ -4,6 +4,7 @@ export { LiteLLMAdapter } from "./adapters/litellm.js";
 export type { AdapterResult, CatalogAdapter } from "./adapters/types.js";
 export { computeMonthlyBill } from "./calculator.js";
 export { CanonicalRegistry, type CanonicalRule } from "./canonical/registry.js";
+export { normalizeCatalog } from "./normalize.js";
 export {
   type ArbitrageSpread,
   arbitrageSpread,
