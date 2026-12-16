@@ -7,7 +7,7 @@ export interface ModelPrice {
   inputPricePerMToken: number;
   outputPricePerMToken: number;
   cacheReadPricePerMToken: number;
-  cacheWritePricePerMToken?: number;
+  cacheWritePricePerMToken?: number | undefined;
   contextLength: number;
   modalities: string[];
   supportsFunctionCalling: boolean;
@@ -27,9 +27,9 @@ export interface WorkloadInput {
   /** Prompt cache hit rate, from 0 to 0.95 inclusive. */
   cacheHitRate: number;
   /** Post-MVP: share of requests routed to batch pricing. */
-  batchOffloadRate?: number;
+  batchOffloadRate?: number | undefined;
   /** Post-MVP: multiplier applied to output tokens for reasoning models. */
-  reasoningMultiplier?: number;
+  reasoningMultiplier?: number | undefined;
 }
 
 export interface WorkloadCostBreakdown {

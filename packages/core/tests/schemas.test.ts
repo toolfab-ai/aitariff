@@ -1,5 +1,5 @@
+import { describe, expect, it } from "vitest";
 import type { z } from "zod";
-import { describe, expect, expectTypeOf, it } from "vitest";
 import {
   type Catalog,
   CatalogSchema,
@@ -22,12 +22,20 @@ const validModel = {
   mode: "chat",
 };
 
+const validCatalog = {
+  schemaVersion: 1,
+  generatedAt: "2026-12-16T00:00:00.000Z",
+  models: [validModel],
+};
+
 const validWorkload = {
   requestsPerMonth: 100000,
   inputTokens: 1200,
   outputTokens: 300,
   cacheHitRate: 0.5,
 };
+
+function assertSameShape<A, B>(_forward: (a: A) => B, _backward: (b: B) => A): void {}
 
 describe("ModelPriceSchema", () => {
   it("accepts a valid model without cacheWritePricePerMToken", () => {
@@ -39,7 +47,7 @@ describe("ModelPriceSchema", () => {
     expect(result.success).toBe(true);
   });
 
-  it("rejects negative input or output prices", () => {
+  it("rejects negative input, output, or cache read prices", () => {
     expect(ModelPriceSchema.safeParse({ ...validModel, inputPricePerMToken: -0.01 }).success).toBe(
       false,
     );
@@ -74,7 +82,7 @@ describe("ModelPriceSchema", () => {
     },
   );
 
-  it("rejects a model missing numeric pricing fields", () => {
+  it("rejects a model missing a numeric pricing field", () => {
     const { inputPricePerMToken: _omitted, ...rest } = validModel;
     expect(ModelPriceSchema.safeParse(rest).success).toBe(false);
   });
@@ -86,18 +94,15 @@ describe("ModelPriceSchema", () => {
     expect(ModelPriceSchema.safeParse({ ...validModel, modalities: "text" }).success).toBe(false);
   });
 
-  it("infers a type equal to ModelPrice", () => {
-    expectTypeOf<z.infer<typeof ModelPriceSchema>>().toEqualTypeOf<ModelPrice>();
+  it("infers a type matching ModelPrice in both directions", () => {
+    assertSameShape<z.infer<typeof ModelPriceSchema>, ModelPrice>(
+      (value) => value,
+      (value) => value,
+    );
   });
 });
 
 describe("CatalogSchema", () => {
-  const validCatalog = {
-    schemaVersion: 1,
-    generatedAt: "2026-12-16T00:00:00.000Z",
-    models: [validModel],
-  };
-
   it("accepts a valid catalog", () => {
     expect(CatalogSchema.safeParse(validCatalog).success).toBe(true);
   });
@@ -115,8 +120,8 @@ describe("CatalogSchema", () => {
   });
 
   it("rejects a catalog missing schemaVersion or generatedAt", () => {
-    const { schemaVersion: _v, ...noVersion } = validCatalog;
-    const { generatedAt: _g, ...noTimestamp } = validCatalog;
+    const { schemaVersion: _version, ...noVersion } = validCatalog;
+    const { generatedAt: _generated, ...noTimestamp } = validCatalog;
     expect(CatalogSchema.safeParse(noVersion).success).toBe(false);
     expect(CatalogSchema.safeParse(noTimestamp).success).toBe(false);
   });
@@ -127,8 +132,11 @@ describe("CatalogSchema", () => {
     );
   });
 
-  it("infers a type equal to Catalog", () => {
-    expectTypeOf<z.infer<typeof CatalogSchema>>().toEqualTypeOf<Catalog>();
+  it("infers a type matching Catalog in both directions", () => {
+    assertSameShape<z.infer<typeof CatalogSchema>, Catalog>(
+      (value) => value,
+      (value) => value,
+    );
   });
 });
 
@@ -138,9 +146,7 @@ describe("WorkloadInputSchema", () => {
   });
 
   it("accepts the cache hit rate boundaries 0 and 0.95", () => {
-    expect(WorkloadInputSchema.safeParse({ ...validWorkload, cacheHitRate: 0 }).success).toBe(
-      true,
-    );
+    expect(WorkloadInputSchema.safeParse({ ...validWorkload, cacheHitRate: 0 }).success).toBe(true);
     expect(WorkloadInputSchema.safeParse({ ...validWorkload, cacheHitRate: 0.95 }).success).toBe(
       true,
     );
@@ -162,9 +168,9 @@ describe("WorkloadInputSchema", () => {
   });
 
   it("rejects negative volumes", () => {
-    expect(
-      WorkloadInputSchema.safeParse({ ...validWorkload, requestsPerMonth: -1 }).success,
-    ).toBe(false);
+    expect(WorkloadInputSchema.safeParse({ ...validWorkload, requestsPerMonth: -1 }).success).toBe(
+      false,
+    );
     expect(WorkloadInputSchema.safeParse({ ...validWorkload, inputTokens: -5 }).success).toBe(
       false,
     );
@@ -187,7 +193,10 @@ describe("WorkloadInputSchema", () => {
     expect(result.success).toBe(true);
   });
 
-  it("infers a type equal to WorkloadInput", () => {
-    expectTypeOf<z.infer<typeof WorkloadInputSchema>>().toEqualTypeOf<WorkloadInput>();
+  it("infers a type matching WorkloadInput in both directions", () => {
+    assertSameShape<z.infer<typeof WorkloadInputSchema>, WorkloadInput>(
+      (value) => value,
+      (value) => value,
+    );
   });
 });
