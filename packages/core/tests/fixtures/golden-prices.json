@@ -1,0 +1,63 @@
+{
+  "metadata": {
+    "description": "Pricing golden fixtures for AITariff core calculation tests. Rates are USD per 1M tokens.",
+    "verifiedAt": "2026-12-16",
+    "verificationNote": "Rates were transcribed from the project brief and have not been re-checked against live vendor pages. Re-verify each source URL before relying on these values for release.",
+    "sources": {
+      "anthropic/claude-3-5-sonnet": "https://www.anthropic.com/pricing",
+      "openai/gpt-4o": "https://openai.com/api/pricing/",
+      "deepseek/deepseek-v3": "https://api-docs.deepseek.com/quick_start/pricing",
+      "groq/llama-3.3-70b-versatile": "https://groq.com/pricing"
+    }
+  },
+  "prices": [
+    {
+      "id": "anthropic/claude-3-5-sonnet",
+      "canonicalName": "claude-3.5-sonnet",
+      "provider": "anthropic",
+      "inputPricePerMToken": 3,
+      "outputPricePerMToken": 15,
+      "cacheReadPricePerMToken": 0.3,
+      "contextLength": 200000,
+      "modalities": ["text"],
+      "supportsFunctionCalling": true,
+      "mode": "chat"
+    },
+    {
+      "id": "openai/gpt-4o",
+      "canonicalName": "gpt-4o",
+      "provider": "openai",
+      "inputPricePerMToken": 2.5,
+      "outputPricePerMToken": 10,
+      "cacheReadPricePerMToken": 1.25,
+      "contextLength": 128000,
+      "modalities": ["text"],
+      "supportsFunctionCalling": true,
+      "mode": "chat"
+    },
+    {
+      "id": "deepseek/deepseek-v3",
+      "canonicalName": "deepseek-v3",
+      "provider": "deepseek",
+      "inputPricePerMToken": 0.14,
+      "outputPricePerMToken": 0.28,
+      "cacheReadPricePerMToken": 0.014,
+      "contextLength": 64000,
+      "modalities": ["text"],
+      "supportsFunctionCalling": true,
+      "mode": "chat"
+    },
+    {
+      "id": "groq/llama-3.3-70b-versatile",
+      "canonicalName": "llama-3.3-70b",
+      "provider": "groq",
+      "inputPricePerMToken": 0.59,
+      "outputPricePerMToken": 0.79,
+      "cacheReadPricePerMToken": 0.59,
+      "contextLength": 128000,
+      "modalities": ["text"],
+      "supportsFunctionCalling": true,
+      "mode": "chat"
+    }
+  ]
+}
