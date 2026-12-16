@@ -18,6 +18,14 @@ export {
 } from "./fetch.js";
 export { normalizeCatalog } from "./normalize.js";
 export {
+  type FilterCriteria,
+  filterModels,
+  type SortDirection,
+  type SortKey,
+  searchModels,
+  sortModels,
+} from "./query.js";
+export {
   type ArbitrageSpread,
   arbitrageSpread,
   BLENDED_INPUT_WEIGHT,
