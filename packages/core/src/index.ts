@@ -3,7 +3,14 @@ export const CORE_PACKAGE_NAME = "@llm-comparator/core" as const;
 export { LiteLLMAdapter } from "./adapters/litellm.js";
 export type { AdapterResult, CatalogAdapter } from "./adapters/types.js";
 export { computeMonthlyBill } from "./calculator.js";
-export { CanonicalRegistry, type CanonicalRule } from "./canonical/registry.js";
+export {
+  CanonicalRegistry,
+  type CanonicalRule,
+} from "./canonical/registry.js";
+export {
+  SEED_CANONICAL_REGISTRY,
+  SEED_CANONICAL_RULES,
+} from "./canonical/seed.js";
 export { normalizeCatalog } from "./normalize.js";
 export {
   type ArbitrageSpread,
