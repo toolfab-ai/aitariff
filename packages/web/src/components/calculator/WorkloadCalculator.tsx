@@ -6,24 +6,26 @@ export interface WorkloadCalculatorProps {
   onChange: (updated: WorkloadInput) => void;
 }
 
+const SLIDER_CLASS = "w-full cursor-pointer accent-zinc-900 dark:accent-zinc-100";
+
 export function WorkloadCalculator({
   workload,
   onChange,
 }: WorkloadCalculatorProps): React.JSX.Element {
   return (
-    <div className="p-4 rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 dark:border-gray-800 pb-3">
-        <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500">
+    <div className="space-y-4 rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 pb-3 dark:border-zinc-800">
+        <h4 className="text-xs font-semibold tracking-wider text-zinc-500 uppercase dark:text-zinc-400">
           Workload Cost Modeling
         </h4>
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-xs text-gray-400 mr-1">Presets:</span>
+          <span className="mr-1 text-xs text-zinc-400 dark:text-zinc-500">Presets</span>
           {WORKLOAD_PRESETS.map((preset) => (
             <button
               type="button"
               key={preset.id}
               onClick={() => onChange(preset.workload)}
-              className="text-xs px-2.5 py-1 rounded bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 font-medium cursor-pointer transition"
+              className="cursor-pointer rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800/60 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
               title={preset.description}
             >
               {preset.name}
@@ -32,11 +34,11 @@ export function WorkloadCalculator({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+      <div className="grid grid-cols-1 gap-4 text-xs sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <label className="block text-gray-500 mb-1" htmlFor="req-slider">
+          <label className="mb-1 block text-zinc-500 dark:text-zinc-400" htmlFor="req-slider">
             Monthly Requests:{" "}
-            <span className="font-mono font-semibold text-gray-900 dark:text-gray-100">
+            <span className="font-mono font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
               {workload.requestsPerMonth.toLocaleString()}
             </span>
           </label>
@@ -53,14 +55,14 @@ export function WorkloadCalculator({
                 requestsPerMonth: Math.max(1, Number(e.target.value)),
               })
             }
-            className="w-full cursor-pointer"
+            className={SLIDER_CLASS}
           />
         </div>
 
         <div>
-          <label className="block text-gray-500 mb-1" htmlFor="in-tokens-slider">
+          <label className="mb-1 block text-zinc-500 dark:text-zinc-400" htmlFor="in-tokens-slider">
             Avg Input Tokens:{" "}
-            <span className="font-mono font-semibold text-gray-900 dark:text-gray-100">
+            <span className="font-mono font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
               {workload.inputTokens.toLocaleString()}
             </span>
           </label>
@@ -77,14 +79,17 @@ export function WorkloadCalculator({
                 inputTokens: Math.max(0, Number(e.target.value)),
               })
             }
-            className="w-full cursor-pointer"
+            className={SLIDER_CLASS}
           />
         </div>
 
         <div>
-          <label className="block text-gray-500 mb-1" htmlFor="out-tokens-slider">
+          <label
+            className="mb-1 block text-zinc-500 dark:text-zinc-400"
+            htmlFor="out-tokens-slider"
+          >
             Avg Output Tokens:{" "}
-            <span className="font-mono font-semibold text-gray-900 dark:text-gray-100">
+            <span className="font-mono font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
               {workload.outputTokens.toLocaleString()}
             </span>
           </label>
@@ -101,14 +106,14 @@ export function WorkloadCalculator({
                 outputTokens: Math.max(0, Number(e.target.value)),
               })
             }
-            className="w-full cursor-pointer"
+            className={SLIDER_CLASS}
           />
         </div>
 
         <div>
-          <label className="block text-gray-500 mb-1" htmlFor="cache-hit-slider">
+          <label className="mb-1 block text-zinc-500 dark:text-zinc-400" htmlFor="cache-hit-slider">
             Prompt Cache Hit:{" "}
-            <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+            <span className="font-mono font-semibold text-emerald-600 tabular-nums dark:text-emerald-400">
               {(workload.cacheHitRate * 100).toFixed(0)}%
             </span>
           </label>
@@ -125,7 +130,7 @@ export function WorkloadCalculator({
                 cacheHitRate: Math.min(0.95, Math.max(0, Number(e.target.value))),
               })
             }
-            className="w-full cursor-pointer"
+            className="w-full cursor-pointer accent-emerald-600 dark:accent-emerald-400"
           />
         </div>
       </div>

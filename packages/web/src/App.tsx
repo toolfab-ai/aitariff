@@ -6,6 +6,7 @@ import {
   type WorkloadBillResult,
   type WorkloadInput,
 } from "@llm-comparator/core";
+import { Moon, RefreshCw, Sun, Zap } from "lucide-react";
 import type React from "react";
 import { useMemo, useState } from "react";
 import { useModelCatalog } from "./catalog/useModelCatalog.js";
@@ -20,6 +21,7 @@ import {
 } from "./components/filters/SortControl.js";
 import { FormulaAuditModal } from "./components/modal/FormulaAuditModal.js";
 import { useUrlState } from "./state/useUrlState.js";
+import { useTheme } from "./theme/useTheme.js";
 
 const DEFAULT_WORKLOAD: WorkloadInput = {
   requestsPerMonth: 10_000,
@@ -31,6 +33,7 @@ const DEFAULT_WORKLOAD: WorkloadInput = {
 export function App(): React.JSX.Element {
   const { catalog, isLoading, error } = useModelCatalog();
   const [urlState, setUrlState] = useUrlState();
+  const { theme, toggleTheme } = useTheme();
 
   const [selectedAudit, setSelectedAudit] = useState<{
     bill: WorkloadBillResult;
@@ -90,30 +93,49 @@ export function App(): React.JSX.Element {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100 font-sans p-4 sm:p-8">
-      <div className="max-w-6xl mx-auto space-y-6">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-800 pb-4">
+    <div className="min-h-screen bg-zinc-50 font-sans text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100">
+      <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-8">
+        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 pb-4 dark:border-zinc-800">
           <div>
-            <h1 className="text-2xl font-black tracking-tight flex items-center gap-2">
-              <span>⚡ AITariff</span>
-              <span className="text-xs bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 font-semibold px-2 py-0.5 rounded-full">
+            <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
+              <Zap aria-hidden className="size-5 text-amber-500" />
+              <span>AITariff</span>
+              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300">
                 MVP
               </span>
             </h1>
-            <p className="text-xs text-gray-500 mt-0.5">
+            <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
               Zero-tracking client-side cross-host LLM arbitrage calculator
             </p>
           </div>
 
-          <div className="text-xs text-gray-500 flex items-center gap-2">
+          <div className="flex items-center gap-3 text-xs text-zinc-500 dark:text-zinc-400">
             {isLoading && (
-              <span className="inline-block animate-pulse text-blue-600">Updating catalog...</span>
-            )}
-            {error && (
-              <span className="text-amber-600" title={error.message}>
-                Offline mode (using cached data)
+              <span className="inline-flex animate-pulse items-center gap-1.5 text-blue-600 dark:text-blue-400">
+                <RefreshCw aria-hidden className="size-3 animate-spin" />
+                Updating catalog…
               </span>
             )}
+            {error && (
+              <span
+                className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 font-medium text-amber-700 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300"
+                title={error.message}
+              >
+                Offline mode (cached data)
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-600 shadow-sm transition hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            >
+              {theme === "dark" ? (
+                <Sun aria-hidden className="size-4" />
+              ) : (
+                <Moon aria-hidden className="size-4" />
+              )}
+            </button>
           </div>
         </header>
 
@@ -152,9 +174,9 @@ export function App(): React.JSX.Element {
         </div>
 
         <main>
-          <div className="mb-2 text-xs font-semibold text-gray-500 uppercase tracking-wider flex justify-between items-center">
+          <div className="mb-2 flex items-center justify-between text-xs font-semibold tracking-wider text-zinc-500 uppercase dark:text-zinc-400">
             <span>Canonical Model Arbitrage Groups</span>
-            <span>
+            <span className="font-mono normal-case">
               {displayedModels.length} {displayedModels.length === 1 ? "host" : "hosts"} listed
             </span>
           </div>

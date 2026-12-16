@@ -18,11 +18,15 @@ export function ModelTable({ models, workload, onSelectBill }: ModelTableProps) 
   const canonicalGroups = Array.from(grouped.entries()).sort(([a], [b]) => a.localeCompare(b));
 
   if (canonicalGroups.length === 0) {
-    return <div className="model-table-empty">No models match your current filters.</div>;
+    return (
+      <div className="rounded-xl border border-dashed border-zinc-300 p-10 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
+        No models match your current filters.
+      </div>
+    );
   }
 
   return (
-    <div className="model-table">
+    <div className="flex flex-col gap-3">
       {canonicalGroups.map(([canonicalName, hosts]) => (
         <ArbitrageCard
           key={canonicalName}

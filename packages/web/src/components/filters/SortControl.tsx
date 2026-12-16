@@ -18,11 +18,12 @@ export function SortControl({
 }: SortControlProps): React.JSX.Element {
   return (
     <div className="flex items-center gap-2 text-xs">
-      <span className="text-gray-500">Sort by:</span>
+      <span className="text-zinc-500 dark:text-zinc-400">Sort by</span>
       <select
         value={field}
         onChange={(e) => onChangeField(e.target.value as SortField)}
-        className="px-2.5 py-1.5 rounded border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 font-medium cursor-pointer"
+        aria-label="Sort by"
+        className="cursor-pointer rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 font-medium text-zinc-700 shadow-sm focus:ring-2 focus:ring-zinc-400/30 focus:outline-hidden dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
       >
         <option value="blended">Blended Rate (3:1)</option>
         <option value="input">Input Rate</option>
@@ -31,7 +32,7 @@ export function SortControl({
       <button
         type="button"
         onClick={onToggleDirection}
-        className="px-2.5 py-1.5 rounded border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 font-medium cursor-pointer"
+        className="cursor-pointer rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 font-medium text-zinc-700 shadow-sm transition hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
         title="Toggle ascending / descending"
       >
         {direction === "asc" ? "▲ Asc" : "▼ Desc"}
