@@ -1,17 +1,20 @@
-import { computeMonthlyBill, type ModelPrice, type WorkloadInput } from "@llm-comparator/core";
+import {
+  computeMonthlyBill,
+  type ModelPrice,
+  type WorkloadBillResult,
+  type WorkloadInput,
+} from "@llm-comparator/core";
 import { useMemo } from "react";
 
 export interface ProviderBreakdownTableProps {
   hosts: ModelPrice[];
   workload: WorkloadInput;
+  onSelectBill?: ((bill: WorkloadBillResult, price: ModelPrice) => void) | undefined;
 }
 
 export interface ProviderBreakdownRow {
   price: ModelPrice;
-  monthlyBill: number;
-  inputCost: number;
-  outputCost: number;
-  cacheReadCost: number;
+  bill: WorkloadBillResult;
 }
 
 const USD_FORMATTER = new Intl.NumberFormat("en-US", {
@@ -41,28 +44,27 @@ export function formatContext(tokens: number): string {
   return String(tokens);
 }
 
-/** Builds one row per host with its monthly bill, sorted cheapest first. */
 export function buildBreakdownRows(
   hosts: ModelPrice[],
   workload: WorkloadInput,
 ): ProviderBreakdownRow[] {
   return hosts
-    .map((price) => {
-      const { breakdown, totalMonthlyCost } = computeMonthlyBill(price, workload);
-      return {
-        price,
-        monthlyBill: totalMonthlyCost,
-        inputCost: breakdown.uncachedInputCost,
-        outputCost: breakdown.outputCost,
-        cacheReadCost: breakdown.cachedInputCost,
-      };
-    })
+    .map((price) => ({
+      price,
+      bill: computeMonthlyBill(price, workload),
+    }))
     .sort(
-      (a, b) => a.monthlyBill - b.monthlyBill || a.price.provider.localeCompare(b.price.provider),
+      (a, b) =>
+        a.bill.totalMonthlyCost - b.bill.totalMonthlyCost ||
+        a.price.provider.localeCompare(b.price.provider),
     );
 }
 
-export function ProviderBreakdownTable({ hosts, workload }: ProviderBreakdownTableProps) {
+export function ProviderBreakdownTable({
+  hosts,
+  workload,
+  onSelectBill,
+}: ProviderBreakdownTableProps) {
   const rows = useMemo(() => buildBreakdownRows(hosts, workload), [hosts, workload]);
 
   return (
@@ -85,7 +87,26 @@ export function ProviderBreakdownTable({ hosts, workload }: ProviderBreakdownTab
             <td>{formatRate(row.price.outputPricePerMToken)}</td>
             <td>{formatRate(row.price.cacheReadPricePerMToken)}</td>
             <td>{formatContext(row.price.contextLength)}</td>
-            <td>{formatUsd(row.monthlyBill)}</td>
+            <td>
+              {onSelectBill ? (
+                <button
+                  type="button"
+                  onClick={() => onSelectBill(row.bill, row.price)}
+                  style={{
+                    background: "none",
+                    border: "none",
+                    color: "inherit",
+                    cursor: "pointer",
+                    textDecoration: "underline",
+                  }}
+                  title="Inspect formula breakdown"
+                >
+                  {formatUsd(row.bill.totalMonthlyCost)}
+                </button>
+              ) : (
+                formatUsd(row.bill.totalMonthlyCost)
+              )}
+            </td>
           </tr>
         ))}
       </tbody>
