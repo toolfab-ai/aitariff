@@ -1,5 +1,6 @@
 export const CORE_PACKAGE_NAME = "@llm-comparator/core" as const;
 
+export { computeMonthlyBill } from "./calculator.js";
 export {
   CatalogSchema,
   ModelPriceSchema,
