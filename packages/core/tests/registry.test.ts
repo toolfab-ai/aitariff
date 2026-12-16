@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CanonicalRegistry, fallbackCanonical } from "../src/canonical/registry.js";
+import { CanonicalRegistry } from "../src/canonical/registry.js";
 
 describe("CanonicalRegistry", () => {
   const registry = new CanonicalRegistry([
@@ -18,20 +18,16 @@ describe("CanonicalRegistry", () => {
   ]);
 
   it("resolves model by substring match (case-insensitive)", () => {
-    expect(
-      registry.resolveCanonical(
-        "together_ai/meta-llama/Llama-3.3-70B-Instruct-Turbo",
-      ),
-    ).toBe("llama-3.3-70b-instruct");
+    expect(registry.resolveCanonical("together_ai/meta-llama/Llama-3.3-70B-Instruct-Turbo")).toBe(
+      "llama-3.3-70b-instruct",
+    );
     expect(registry.resolveCanonical("groq/llama-3.3-70b-versatile")).toBe(
       "llama-3.3-70b-instruct",
     );
   });
 
   it("resolves model by regex match", () => {
-    expect(registry.resolveCanonical("deepseek/deepseek-chat")).toBe(
-      "deepseek-v3",
-    );
+    expect(registry.resolveCanonical("deepseek/deepseek-chat")).toBe("deepseek-v3");
   });
 
   it("collapses multi-vendor, platform, and quantization variants into canonical entities", () => {
@@ -55,7 +51,9 @@ describe("CanonicalRegistry", () => {
     expect(registry.resolveCanonical("lemonade/gpt-oss-20b-mxfp4-gguf")).toBe("gpt-oss-20b");
     expect(registry.resolveCanonical("ollama/gpt-oss:20b-cloud")).toBe("gpt-oss-20b");
 
-    expect(registry.resolveCanonical("fireworks_ai/gpt-oss-safeguard-120b")).toBe("gpt-oss-safeguard-120b");
+    expect(registry.resolveCanonical("fireworks_ai/gpt-oss-safeguard-120b")).toBe(
+      "gpt-oss-safeguard-120b",
+    );
     expect(registry.resolveCanonical("groq/gpt-oss-safeguard-20b")).toBe("gpt-oss-safeguard-20b");
   });
 });

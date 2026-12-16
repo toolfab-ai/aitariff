@@ -13,7 +13,7 @@ interface CompiledRule {
 }
 
 export function fallbackCanonical(modelId: string): string {
-  let s = modelId.toLowerCase().trim();
+  const s = modelId.toLowerCase().trim();
 
   // 1. Take the trailing path segment after / (drops provider prefixes or org paths e.g. "azure_ai/", "cloudflare/@cf/")
   const segments = s.split("/");
@@ -32,10 +32,7 @@ export function fallbackCanonical(modelId: string): string {
   );
 
   // 4. Drop publisher / org name duplicates:
-  base = base.replace(
-    /^(?:meta-llama|deepseek-ai|mistralai|google|qwen|anthropic)[._-]/i,
-    "",
-  );
+  base = base.replace(/^(?:meta-llama|deepseek-ai|mistralai|google|qwen|anthropic)[._-]/i, "");
 
   // 5. Drop date stamps (-YYYYMMDD or -MMDD, e.g. -20241022, -0813, -0731, -1017)
   base = base.replace(/-\d{8}$/, "");
