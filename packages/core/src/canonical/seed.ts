@@ -14,6 +14,24 @@ export const SEED_CANONICAL_RULES: CanonicalRule[] = [
     },
   },
   {
+    canonical: "deepseek-v4-flash",
+    matches: {
+      substrings: ["deepseek-v4-flash", "deepseek-flash"],
+    },
+  },
+  {
+    canonical: "deepseek-v4-pro",
+    matches: {
+      substrings: ["deepseek-v4-pro", "deepseek-pro"],
+    },
+  },
+  {
+    canonical: "deepseek-v4.1-flash",
+    matches: {
+      substrings: ["deepseek-v4.1-flash", "deepseek-v4-1-flash"],
+    },
+  },
+  {
     canonical: "deepseek-v3",
     matches: {
       substrings: ["deepseek-chat", "deepseek-v3"],

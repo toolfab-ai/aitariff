@@ -30,9 +30,10 @@ describe("CanonicalRegistry", () => {
     expect(registry.resolveCanonical("deepseek/deepseek-chat")).toBe("deepseek-v3");
   });
 
-  it("falls back to raw modelId when unmatched", () => {
-    expect(registry.resolveCanonical("unknown-vendor/custom-model-v1")).toBe(
-      "unknown-vendor/custom-model-v1",
+  it("normalizes provider prefixes and strips vendor suffixes on unmatched models", () => {
+    expect(registry.resolveCanonical("unknown-vendor/custom-model-v1")).toBe("custom-model-v1");
+    expect(registry.resolveCanonical("aiand/deepseek-ai/deepseek-v4-flash-0813")).toBe(
+      "deepseek-v4-flash",
     );
   });
 });

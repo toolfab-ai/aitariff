@@ -4,6 +4,10 @@ import type { AdapterResult, CatalogAdapter } from "./types.js";
 
 type RawEntry = Record<string, unknown>;
 type Parsed<T> = { ok: true; value: T } | { ok: false; reason: string };
+interface ResolvedEntry {
+  entry: RawEntry;
+  targetId: string;
+}
 
 const SAMPLE_SPEC_KEY = "sample_spec";
 const PAYLOAD_ID = "<payload>";
@@ -19,7 +23,7 @@ export class LiteLLMAdapter implements CatalogAdapter<unknown> {
     const skipped: AdapterResult["skipped"] = [];
 
     // First pass: dereference aliases and resolve ground entries
-    const resolvedEntries = new Map<string, RawEntry>();
+    const resolvedEntries = new Map<string, ResolvedEntry>();
 
     for (const [id, entry] of Object.entries(raw)) {
       if (id === SAMPLE_SPEC_KEY) continue;
@@ -36,12 +40,12 @@ export class LiteLLMAdapter implements CatalogAdapter<unknown> {
         }
         resolvedEntries.set(id, resolution.value);
       } else {
-        resolvedEntries.set(id, entry);
+        resolvedEntries.set(id, { entry, targetId: id });
       }
     }
 
     // Second pass: map to ModelPrice or report skip reasons
-    for (const [id, entry] of resolvedEntries.entries()) {
+    for (const [id, { entry, targetId }] of resolvedEntries.entries()) {
       if (typeof entry.mode !== "string" || !ALLOWED_MODES.has(entry.mode)) {
         skipped.push({
           id,
@@ -50,7 +54,7 @@ export class LiteLLMAdapter implements CatalogAdapter<unknown> {
         continue;
       }
 
-      const mapped = toModelPrice(id, entry);
+      const mapped = toModelPrice(id, targetId, entry);
       if (mapped.ok) {
         models.push(mapped.value);
       } else {
@@ -62,7 +66,7 @@ export class LiteLLMAdapter implements CatalogAdapter<unknown> {
   }
 }
 
-function dereferenceAlias(startId: string, raw: Record<string, unknown>): Parsed<RawEntry> {
+function dereferenceAlias(startId: string, raw: Record<string, unknown>): Parsed<ResolvedEntry> {
   let currentId = startId;
   const visited = new Set<string>([startId]);
 
@@ -73,7 +77,7 @@ function dereferenceAlias(startId: string, raw: Record<string, unknown>): Parsed
     }
 
     if (typeof entry.alias_of !== "string") {
-      return { ok: true, value: entry };
+      return { ok: true, value: { entry, targetId: currentId } };
     }
 
     currentId = entry.alias_of;
@@ -84,7 +88,7 @@ function dereferenceAlias(startId: string, raw: Record<string, unknown>): Parsed
   }
 }
 
-function toModelPrice(id: string, entry: RawEntry): Parsed<ModelPrice> {
+function toModelPrice(id: string, targetId: string, entry: RawEntry): Parsed<ModelPrice> {
   const input = readNumber(entry, "input_cost_per_token");
   if (!input.ok) return input;
   const output = readNumber(entry, "output_cost_per_token");
@@ -102,7 +106,7 @@ function toModelPrice(id: string, entry: RawEntry): Parsed<ModelPrice> {
     ok: true,
     value: {
       id,
-      canonicalName: id,
+      canonicalName: targetId,
       provider: providerOf(id, entry),
       inputPricePerMToken: perTokenToPerM(inputPerToken),
       outputPricePerMToken: perTokenToPerM(output.value ?? 0),

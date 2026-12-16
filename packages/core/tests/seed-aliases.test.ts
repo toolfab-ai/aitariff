@@ -40,4 +40,28 @@ describe("SEED_CANONICAL_REGISTRY", () => {
     expect(SEED_CANONICAL_REGISTRY.resolveCanonical("gpt-4o-mini")).toBe("gpt-4o-mini");
     expect(SEED_CANONICAL_REGISTRY.resolveCanonical("openai/gpt-4o-mini")).toBe("gpt-4o-mini");
   });
+
+  it("groups DeepSeek V4 flash and pro variants across providers", () => {
+    expect(SEED_CANONICAL_REGISTRY.resolveCanonical("aiand/deepseek-ai/deepseek-v4-flash")).toBe(
+      "deepseek-v4-flash",
+    );
+    expect(SEED_CANONICAL_REGISTRY.resolveCanonical("azure_ai/deepseek-flash-latest")).toBe(
+      "deepseek-v4-flash",
+    );
+    expect(SEED_CANONICAL_REGISTRY.resolveCanonical("aihubmix/deepseek-v4-pro")).toBe(
+      "deepseek-v4-pro",
+    );
+    expect(SEED_CANONICAL_REGISTRY.resolveCanonical("azure_ai/deepseek-pro")).toBe(
+      "deepseek-v4-pro",
+    );
+  });
+
+  it("groups DeepSeek V4.1 flash variants", () => {
+    expect(SEED_CANONICAL_REGISTRY.resolveCanonical("vendor/deepseek-v4.1-flash")).toBe(
+      "deepseek-v4.1-flash",
+    );
+    expect(SEED_CANONICAL_REGISTRY.resolveCanonical("vendor/deepseek-v4-1-flash")).toBe(
+      "deepseek-v4.1-flash",
+    );
+  });
 });

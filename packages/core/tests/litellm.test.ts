@@ -39,6 +39,18 @@ describe("LiteLLMAdapter", () => {
     expect(multiHop?.outputPricePerMToken).toBe(15);
   });
 
+  it("resolves alias models to the canonical name of their target", () => {
+    const result = adapter.parse(sampleJson);
+    const alias = result.models.find((m) => m.id === "anthropic/claude-3-5-sonnet-latest");
+    expect(alias?.canonicalName).toBe("claude-3-5-sonnet");
+  });
+
+  it("uses the model's own id as canonicalName for non-alias entries", () => {
+    const result = adapter.parse(sampleJson);
+    const direct = result.models.find((m) => m.id === "claude-3-5-sonnet");
+    expect(direct?.canonicalName).toBe("claude-3-5-sonnet");
+  });
+
   it("skips circular alias references with accurate reason", () => {
     const result = adapter.parse(sampleJson);
     const cycleA = result.skipped.find((s) => s.id === "cycle-a");

@@ -11,7 +11,7 @@ export function normalizeCatalog(
 
   const models = result.models.map((model) => ({
     ...model,
-    canonicalName: registry.resolveCanonical(model.id),
+    canonicalName: registry.resolveCanonical(model.canonicalName || model.id),
   }));
 
   return {
