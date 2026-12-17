@@ -19,9 +19,9 @@ It runs entirely in the browser, loads an in-memory catalog in milliseconds, col
 
 This repository is organized as a pnpm monorepo:
 
-- **`packages/core` (`@llm-comparator/core`)**: Pure TypeScript calculation engine, LiteLLM pricing adapter, canonical model registry, unit normalizer, in-memory query engine, and URL state codec. Zero DOM dependencies.
-- **`packages/web` (`@llm-comparator/web`)**: Vite + React + SWR client-side single page app featuring canonical arbitrage cards, workload cost calculator, multi-facet filtering, formula audit modal, and bidirectional URL synchronization.
-- **`packages/mcp` (`@llm-comparator/mcp`)**: Model Context Protocol (MCP) local stdio CLI tool exposing model comparison and workload calculation tools to AI coding agents.
+- **`packages/core` (`@aitariff/core`)**: Pure TypeScript calculation engine, LiteLLM pricing adapter, canonical model registry, unit normalizer, in-memory query engine, and URL state codec. Zero DOM dependencies.
+- **`packages/web` (`@aitariff/web`)**: Vite + React + SWR client-side single page app featuring canonical arbitrage cards, workload cost calculator, multi-facet filtering, formula audit modal, and bidirectional URL synchronization.
+- **`packages/mcp` (`@aitariff/mcp`)**: Model Context Protocol (MCP) local stdio CLI tool exposing model comparison and workload calculation tools to AI coding agents.
 
 ---
 
@@ -60,7 +60,7 @@ pnpm lint
 ```bash
 pnpm dev
 # Or target web directly:
-# pnpm --filter @llm-comparator/web dev
+# pnpm --filter @aitariff/web dev
 ```
 
 Open your browser at `http://localhost:5173`.
@@ -71,10 +71,10 @@ For full manual verification steps and the verification checklist, refer to [`do
 
 ### Running the MCP Tool (Stdio)
 
-The `@llm-comparator/mcp` server can be executed locally over stdio:
+The `@aitariff/mcp` server can be executed locally over stdio:
 
 ```bash
-pnpm --filter @llm-comparator/mcp build
+pnpm --filter @aitariff/mcp build
 node packages/mcp/dist/index.js
 ```
 

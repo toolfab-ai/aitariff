@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Rename monorepo packages to `@aitariff/core`, `@aitariff/web`, and `@aitariff/mcp`.
+
 ## [0.1.0] - 2026-12-16
 
 Web & core MVP release. The `@llm-comparator/mcp` package is post-MVP and experimental: it is included in the repository but is not part of the 0.1.0 MVP scope, and its version remains `0.0.0`.

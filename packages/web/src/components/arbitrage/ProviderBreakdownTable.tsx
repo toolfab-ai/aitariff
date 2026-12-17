@@ -4,7 +4,7 @@ import {
   type ModelPrice,
   type WorkloadBillResult,
   type WorkloadInput,
-} from "@llm-comparator/core";
+} from "@aitariff/core";
 import { useMemo } from "react";
 
 export interface ProviderBreakdownTableProps {

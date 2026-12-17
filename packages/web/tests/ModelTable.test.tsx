@@ -1,4 +1,4 @@
-import type { ModelPrice } from "@llm-comparator/core";
+import type { ModelPrice } from "@aitariff/core";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { ModelTable } from "../src/components/arbitrage/ModelTable.js";

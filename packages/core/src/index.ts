@@ -1,4 +1,4 @@
-export const CORE_PACKAGE_NAME = "@llm-comparator/core" as const;
+export const CORE_PACKAGE_NAME = "@aitariff/core" as const;
 
 export { LiteLLMAdapter } from "./adapters/litellm.js";
 export type { AdapterResult, CatalogAdapter } from "./adapters/types.js";

@@ -33,7 +33,7 @@ const CLAUDE_DESKTOP_CONFIG = JSON.stringify(
     mcpServers: {
       aitariff: {
         command: "npx",
-        args: ["-y", "@llm-comparator/mcp"],
+        args: ["-y", "@aitariff/mcp"],
       },
     },
   },
@@ -47,7 +47,7 @@ const OPENCODE_CONFIG = JSON.stringify(
     mcp: {
       aitariff: {
         type: "local",
-        command: ["npx", "-y", "@llm-comparator/mcp"],
+        command: ["npx", "-y", "@aitariff/mcp"],
         enabled: true,
       },
     },

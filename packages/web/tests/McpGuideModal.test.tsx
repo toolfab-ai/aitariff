@@ -27,7 +27,7 @@ describe("McpGuideModal", () => {
     expect(screen.getByText("Claude Desktop")).toBeDefined();
     expect(screen.getByText("OpenCode")).toBeDefined();
     expect(screen.getAllByText(/"mcpServers"/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/@llm-comparator\/mcp/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/@aitariff\/mcp/).length).toBeGreaterThan(0);
   });
 
   it("calls onClose when the Close button is clicked", () => {

@@ -1,4 +1,4 @@
-import type { ModelPrice, WorkloadBillResult, WorkloadInput } from "@llm-comparator/core";
+import type { ModelPrice, WorkloadBillResult, WorkloadInput } from "@aitariff/core";
 import { ArbitrageCard } from "./ArbitrageCard.js";
 
 export interface ModelTableProps {

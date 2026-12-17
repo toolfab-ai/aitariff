@@ -1,4 +1,4 @@
-import { decodeUrlState, encodeUrlState, type UrlState } from "@llm-comparator/core";
+import { decodeUrlState, encodeUrlState, type UrlState } from "@aitariff/core";
 import { useCallback, useEffect, useState } from "react";
 
 export function useUrlState(initialState: UrlState = {}) {

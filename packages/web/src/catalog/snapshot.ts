@@ -1,4 +1,4 @@
-import { CATALOG_SCHEMA_VERSION, type Catalog } from "@llm-comparator/core";
+import { CATALOG_SCHEMA_VERSION, type Catalog } from "@aitariff/core";
 
 export const CATALOG_SNAPSHOT_KEY = "aitariff:catalog:snapshot";
 

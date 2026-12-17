@@ -41,7 +41,7 @@ Expected result:
 
 Start the local development server:
 ```bash
-pnpm --filter @llm-comparator/web dev
+pnpm --filter @aitariff/web dev
 ```
 Open `http://localhost:5173` in a modern browser (Chrome, Firefox, or Safari).
 
@@ -88,7 +88,7 @@ Open `http://localhost:5173` in a modern browser (Chrome, Firefox, or Safari).
 Verify the MCP package via stdio or direct CLI invocation:
 
 ```bash
-pnpm --filter @llm-comparator/mcp build
+pnpm --filter @aitariff/mcp build
 node packages/mcp/dist/index.js
 ```
 

@@ -1,4 +1,4 @@
-import { type Catalog, fetchCatalog } from "@llm-comparator/core";
+import { type Catalog, fetchCatalog } from "@aitariff/core";
 import { useState } from "react";
 import useSWR from "swr";
 import { loadCatalogSnapshot, saveCatalogSnapshot } from "./snapshot.js";

@@ -1,5 +1,5 @@
 {
-  "name": "@llm-comparator/web",
+  "name": "@aitariff/web",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -11,7 +11,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@llm-comparator/core": "workspace:*",
+    "@aitariff/core": "workspace:*",
     "lucide-react": "^1.92.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

@@ -1,4 +1,4 @@
-import type { ModelPrice, WorkloadBillResult, WorkloadInput } from "@llm-comparator/core";
+import type { ModelPrice, WorkloadBillResult, WorkloadInput } from "@aitariff/core";
 import { X } from "lucide-react";
 import type React from "react";
 

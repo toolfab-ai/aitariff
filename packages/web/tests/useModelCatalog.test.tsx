@@ -1,5 +1,5 @@
-import type { Catalog } from "@llm-comparator/core";
-import { fetchCatalog } from "@llm-comparator/core";
+import type { Catalog } from "@aitariff/core";
+import { fetchCatalog } from "@aitariff/core";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { createElement } from "react";
@@ -8,8 +8,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CATALOG_SNAPSHOT_KEY, saveCatalogSnapshot } from "../src/catalog/snapshot.js";
 import { useModelCatalog } from "../src/catalog/useModelCatalog.js";
 
-vi.mock("@llm-comparator/core", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@llm-comparator/core")>();
+vi.mock("@aitariff/core", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@aitariff/core")>();
   return { ...actual, fetchCatalog: vi.fn() };
 });
 

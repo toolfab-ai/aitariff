@@ -1,4 +1,4 @@
-import { type Catalog, computeMonthlyBill, fetchCatalog } from "@llm-comparator/core";
+import { type Catalog, computeMonthlyBill, fetchCatalog } from "@aitariff/core";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 

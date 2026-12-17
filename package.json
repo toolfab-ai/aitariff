@@ -1,5 +1,5 @@
 {
-  "name": "llm-comparator",
+  "name": "aitariff",
   "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@12.8.1",
@@ -7,12 +7,12 @@
     "node": ">=26"
   },
   "scripts": {
-    "dev": "pnpm --filter @llm-comparator/core build && pnpm --filter @llm-comparator/web dev",
+    "dev": "pnpm --filter @aitariff/core build && pnpm --filter @aitariff/web dev",
     "build": "pnpm -r build",
-    "test": "pnpm --filter @llm-comparator/core build && pnpm --filter @llm-comparator/mcp build && pnpm -r test",
+    "test": "pnpm --filter @aitariff/core build && pnpm --filter @aitariff/mcp build && pnpm -r test",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
-    "typecheck": "pnpm --filter @llm-comparator/core build && pnpm -r typecheck"
+    "typecheck": "pnpm --filter @aitariff/core build && pnpm -r typecheck"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",

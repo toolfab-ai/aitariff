@@ -1,4 +1,4 @@
-import { CATALOG_SCHEMA_VERSION, type Catalog } from "@llm-comparator/core";
+import { CATALOG_SCHEMA_VERSION, type Catalog } from "@aitariff/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   CATALOG_SNAPSHOT_KEY,

@@ -5,7 +5,7 @@ import {
   sortModels,
   type WorkloadBillResult,
   type WorkloadInput,
-} from "@llm-comparator/core";
+} from "@aitariff/core";
 import { Moon, RefreshCw, Sun, Terminal, Zap } from "lucide-react";
 import type React from "react";
 import { useMemo, useState } from "react";

@@ -1,4 +1,4 @@
-import { arbitrageSpread, type Catalog, fetchCatalog } from "@llm-comparator/core";
+import { arbitrageSpread, type Catalog, fetchCatalog } from "@aitariff/core";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 

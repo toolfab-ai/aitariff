@@ -1,4 +1,4 @@
-import type { WorkloadInput } from "@llm-comparator/core";
+import type { WorkloadInput } from "@aitariff/core";
 import { Calculator, RotateCcw } from "lucide-react";
 import { WORKLOAD_PRESETS } from "./presets.js";
 

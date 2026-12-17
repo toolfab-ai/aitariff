@@ -188,7 +188,7 @@ importers:
 
   packages/mcp:
     dependencies:
-      '@llm-comparator/core':
+      '@aitariff/core':
         specifier: workspace:*
         version: link:../core
       '@modelcontextprotocol/sdk':
@@ -210,7 +210,7 @@ importers:
 
   packages/web:
     dependencies:
-      '@llm-comparator/core':
+      '@aitariff/core':
         specifier: workspace:*
         version: link:../core
       lucide-react:

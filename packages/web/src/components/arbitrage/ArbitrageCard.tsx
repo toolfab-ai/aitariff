@@ -3,7 +3,7 @@ import {
   type ModelPrice,
   type WorkloadBillResult,
   type WorkloadInput,
-} from "@llm-comparator/core";
+} from "@aitariff/core";
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { formatRate, formatUsd, ProviderBreakdownTable } from "./ProviderBreakdownTable.js";

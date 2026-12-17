@@ -1,4 +1,4 @@
-import type { WorkloadInput } from "@llm-comparator/core";
+import type { WorkloadInput } from "@aitariff/core";
 
 export interface WorkloadPreset {
   id: string;
