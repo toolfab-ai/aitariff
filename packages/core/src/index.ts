@@ -12,6 +12,7 @@ export {
   SEED_CANONICAL_RULES,
 } from "./canonical/seed.js";
 export {
+  DEFAULT_CATALOG_REF,
   DEFAULT_CATALOG_URL,
   type FetchCatalogOptions,
   fetchCatalog,
@@ -73,3 +74,4 @@ export {
   encodeUrlState,
   type UrlState,
 } from "./urlState.js";
+export { FALLBACK_VENDOR_DOCS_URL, getVendorDocsUrl } from "./vendorDocs.js";

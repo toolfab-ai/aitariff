@@ -15,6 +15,24 @@ export interface FormulaAuditModalProps {
   price: ModelPrice;
   workload: WorkloadInput;
   onClose: () => void;
+  /** ISO timestamp of when the catalog snapshot was fetched. */
+  snapshotTimestamp?: string | undefined;
+  /** Commit hash or ref of the catalog data source. */
+  commitHash?: string | undefined;
+  /** Vendor pricing or documentation URL for the offering. */
+  vendorDocsUrl?: string | undefined;
+}
+
+const SNAPSHOT_FORMATTER = new Intl.DateTimeFormat("en-US", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "UTC",
+});
+
+function formatSnapshotTimestamp(timestamp: string): string {
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return timestamp;
+  return `${SNAPSHOT_FORMATTER.format(date)} UTC`;
 }
 
 const SECTION_CLASS =
@@ -30,6 +48,9 @@ export function FormulaAuditModal({
   price,
   workload,
   onClose,
+  snapshotTimestamp,
+  commitHash,
+  vendorDocsUrl,
 }: FormulaAuditModalProps): React.JSX.Element {
   const req = workload.requestsPerMonth;
   const inTok = workload.inputTokens;
@@ -98,6 +119,45 @@ export function FormulaAuditModal({
             <span className="text-lg font-bold text-emerald-600 tabular-nums dark:text-emerald-400">
               ${bill.totalMonthlyCost.toFixed(2)}
             </span>
+          </div>
+
+          <div className={SECTION_CLASS}>
+            <div className={SECTION_LABEL_CLASS}>Data Provenance</div>
+            <dl className="space-y-1 font-sans text-xs text-zinc-600 dark:text-zinc-400">
+              {snapshotTimestamp !== undefined && (
+                <div className="flex flex-wrap gap-x-2">
+                  <dt className="font-medium">Snapshot Fetched:</dt>
+                  <dd className="font-mono" data-testid="provenance-snapshot">
+                    <time dateTime={snapshotTimestamp}>
+                      {formatSnapshotTimestamp(snapshotTimestamp)}
+                    </time>
+                  </dd>
+                </div>
+              )}
+              {commitHash !== undefined && (
+                <div className="flex flex-wrap gap-x-2">
+                  <dt className="font-medium">Catalog Commit:</dt>
+                  <dd className="font-mono break-all" data-testid="provenance-commit">
+                    {commitHash}
+                  </dd>
+                </div>
+              )}
+              {vendorDocsUrl !== undefined && (
+                <div className="flex flex-wrap gap-x-2">
+                  <dt className="sr-only">Vendor documentation</dt>
+                  <dd>
+                    <a
+                      href={vendorDocsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-blue-600 underline underline-offset-2 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+                    >
+                      Vendor Pricing & Docs ↗
+                    </a>
+                  </dd>
+                </div>
+              )}
+            </dl>
           </div>
         </div>
 

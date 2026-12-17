@@ -17,6 +17,8 @@ export interface ModelPrice {
 export interface Catalog {
   schemaVersion: number;
   generatedAt: string;
+  /** Git commit (or ref such as "main") of the upstream catalog data source. */
+  commitHash?: string | undefined;
   models: ModelPrice[];
 }
 

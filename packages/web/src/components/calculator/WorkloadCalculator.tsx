@@ -16,6 +16,8 @@ export interface WorkloadCalculatorProps {
   onChange: (updated: WorkloadInput) => void;
   onReset: () => void;
   onCacheHitValidityChange?: ((valid: boolean) => void) | undefined;
+  /** Prefix for DOM ids, so several calculators can render on one page. */
+  idPrefix?: string;
 }
 
 function formatTokenDraft(value: number): string {
@@ -83,6 +85,7 @@ export function WorkloadCalculator({
   onChange,
   onReset,
   onCacheHitValidityChange,
+  idPrefix = "",
 }: WorkloadCalculatorProps): React.JSX.Element {
   const [cacheDraft, setCacheDraft] = useState<string>(String(workload.cacheHitRate));
   const [cacheError, setCacheError] = useState<string | null>(null);
@@ -171,14 +174,17 @@ export function WorkloadCalculator({
 
       <div className="grid grid-cols-1 gap-4 text-xs sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <span id="req-slider-label" className="mb-1 block text-zinc-500 dark:text-zinc-400">
+          <span
+            id={`${idPrefix}req-slider-label`}
+            className="mb-1 block text-zinc-500 dark:text-zinc-400"
+          >
             Monthly Requests:{" "}
             <span className="font-mono font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
               {workload.requestsPerMonth.toLocaleString()}
             </span>
           </span>
           <Slider
-            aria-labelledby="req-slider-label"
+            aria-labelledby={`${idPrefix}req-slider-label`}
             min={1000}
             max={500000}
             step={1000}
@@ -193,14 +199,17 @@ export function WorkloadCalculator({
         </div>
 
         <div>
-          <span id="in-tokens-slider-label" className="mb-1 block text-zinc-500 dark:text-zinc-400">
+          <span
+            id={`${idPrefix}in-tokens-slider-label`}
+            className="mb-1 block text-zinc-500 dark:text-zinc-400"
+          >
             Avg Input Tokens:{" "}
             <span className="font-mono font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
               {workload.inputTokens.toLocaleString()}
             </span>
           </span>
           <Slider
-            aria-labelledby="in-tokens-slider-label"
+            aria-labelledby={`${idPrefix}in-tokens-slider-label`}
             min={100}
             max={64000}
             step={100}
@@ -213,7 +222,7 @@ export function WorkloadCalculator({
             }
           />
           <TokenShorthandInput
-            id="in-tokens-input"
+            id={`${idPrefix}in-tokens-input`}
             label="Input tokens (e.g. 2.5K, 1M)"
             value={workload.inputTokens}
             onCommit={(value) => onChange({ ...workload, inputTokens: value })}
@@ -222,7 +231,7 @@ export function WorkloadCalculator({
 
         <div>
           <span
-            id="out-tokens-slider-label"
+            id={`${idPrefix}out-tokens-slider-label`}
             className="mb-1 block text-zinc-500 dark:text-zinc-400"
           >
             Avg Output Tokens:{" "}
@@ -231,7 +240,7 @@ export function WorkloadCalculator({
             </span>
           </span>
           <Slider
-            aria-labelledby="out-tokens-slider-label"
+            aria-labelledby={`${idPrefix}out-tokens-slider-label`}
             min={50}
             max={16000}
             step={50}
@@ -244,7 +253,7 @@ export function WorkloadCalculator({
             }
           />
           <TokenShorthandInput
-            id="out-tokens-input"
+            id={`${idPrefix}out-tokens-input`}
             label="Output tokens (e.g. 2.5K, 1M)"
             value={workload.outputTokens}
             onCommit={(value) => onChange({ ...workload, outputTokens: value })}
@@ -252,22 +261,25 @@ export function WorkloadCalculator({
         </div>
 
         <div>
-          <label className="mb-1 block text-zinc-500 dark:text-zinc-400" htmlFor="cache-hit-input">
+          <label
+            className="mb-1 block text-zinc-500 dark:text-zinc-400"
+            htmlFor={`${idPrefix}cache-hit-input`}
+          >
             Cache Hit Ratio (0–0.95)
           </label>
           <Input
-            id="cache-hit-input"
+            id={`${idPrefix}cache-hit-input`}
             type="text"
             inputMode="decimal"
             value={cacheDraft}
             onChange={(e) => handleCacheChange(e.target.value)}
             aria-invalid={cacheError !== null}
-            aria-describedby={cacheError !== null ? "cache-hit-input-error" : undefined}
+            aria-describedby={cacheError !== null ? `${idPrefix}cache-hit-input-error` : undefined}
             className={TEXT_INPUT_CLASS}
           />
           {cacheError !== null && (
             <p
-              id="cache-hit-input-error"
+              id={`${idPrefix}cache-hit-input-error`}
               role="alert"
               className="mt-1 text-[11px] text-red-600 dark:text-red-400"
             >
@@ -277,14 +289,17 @@ export function WorkloadCalculator({
         </div>
 
         <div>
-          <span id="cache-hit-slider-label" className="mb-1 block text-zinc-500 dark:text-zinc-400">
+          <span
+            id={`${idPrefix}cache-hit-slider-label`}
+            className="mb-1 block text-zinc-500 dark:text-zinc-400"
+          >
             Prompt Cache Hit:{" "}
             <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
               {(workload.cacheHitRate * 100).toFixed(0)}%
             </span>
           </span>
           <Slider
-            aria-labelledby="cache-hit-slider-label"
+            aria-labelledby={`${idPrefix}cache-hit-slider-label`}
             min={0}
             max={0.95}
             step={0.05}

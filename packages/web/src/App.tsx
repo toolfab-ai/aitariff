@@ -3,6 +3,7 @@ import {
   createDefaultFilterRegistry,
   createDefaultSortRegistry,
   type FilterDefinition,
+  getVendorDocsUrl,
   type ModelPrice,
   type SortKey,
   searchModels,
@@ -17,6 +18,7 @@ import { useMemo, useState } from "react";
 import { useModelCatalog } from "./catalog/useModelCatalog.js";
 import { ModelTable } from "./components/arbitrage/ModelTable.js";
 import { WorkloadCalculator } from "./components/calculator/WorkloadCalculator.js";
+import { WorkloadCalculatorDrawer } from "./components/calculator/WorkloadCalculatorDrawer.js";
 import { FilterPanel } from "./components/filters/FilterPanel.js";
 import { SearchBar } from "./components/filters/SearchBar.js";
 import { SortControl, type SortDirection } from "./components/filters/SortControl.js";
@@ -189,6 +191,23 @@ export function App(): React.JSX.Element {
           </div>
         </header>
 
+        <div className="flex justify-end">
+          <WorkloadCalculatorDrawer
+            models={allModels}
+            workload={activeWorkload}
+            isCustomWorkload={isCustomWorkload}
+            onChange={(w) =>
+              setUrlState({
+                req: w.requestsPerMonth,
+                in_tokens: w.inputTokens,
+                out_tokens: w.outputTokens,
+                cache: w.cacheHitRate,
+              })
+            }
+            onReset={handleResetWorkload}
+          />
+        </div>
+
         <WorkloadCalculator
           workload={activeWorkload}
           isCustomWorkload={isCustomWorkload}
@@ -244,6 +263,9 @@ export function App(): React.JSX.Element {
             price={selectedAudit.price}
             workload={activeWorkload}
             onClose={() => setSelectedAudit(null)}
+            snapshotTimestamp={catalog?.generatedAt}
+            commitHash={catalog?.commitHash}
+            vendorDocsUrl={getVendorDocsUrl(selectedAudit.price.provider)}
           />
         )}
 

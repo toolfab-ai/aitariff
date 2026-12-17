@@ -19,6 +19,7 @@ export const ModelPriceSchema = z.object({
 export const CatalogSchema = z.object({
   schemaVersion: z.number().int().positive(),
   generatedAt: z.iso.datetime(),
+  commitHash: z.string().min(1).optional(),
   models: z.array(ModelPriceSchema),
 });
 

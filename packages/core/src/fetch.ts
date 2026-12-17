@@ -5,11 +5,13 @@ import { SEED_CANONICAL_REGISTRY } from "./canonical/seed.js";
 import { normalizeCatalog } from "./normalize.js";
 import type { Catalog } from "./types.js";
 
-export const DEFAULT_CATALOG_URL =
-  "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json";
+export const DEFAULT_CATALOG_REF = "main";
+export const DEFAULT_CATALOG_URL = `https://raw.githubusercontent.com/BerriAI/litellm/${DEFAULT_CATALOG_REF}/model_prices_and_context_window.json`;
 
 export interface FetchCatalogOptions {
   url?: string;
+  /** Commit hash or ref recorded as catalog provenance; defaults to DEFAULT_CATALOG_REF. */
+  commitHash?: string;
   fetchImpl?: typeof fetch;
   adapter?: CatalogAdapter;
   registry?: CanonicalRegistry;
@@ -27,5 +29,6 @@ export async function fetchCatalog(options: FetchCatalogOptions = {}): Promise<C
   }
 
   const rawJson: unknown = await res.json();
-  return normalizeCatalog(rawJson, adapter, registry);
+  const catalog = normalizeCatalog(rawJson, adapter, registry);
+  return { ...catalog, commitHash: options.commitHash ?? DEFAULT_CATALOG_REF };
 }
