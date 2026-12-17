@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [@aitariff/web 0.1.1] - 2026-12-17
+
+### Added
+- MCP server guide modal with a header button, explaining how to connect the `@toolfab-ai/aitariff-mcp` server to AI coding agents.
+
 ## [@toolfab-ai/aitariff-mcp 0.1.0] - 2026-12-17
 
 First npm release of the `@toolfab-ai/aitariff-mcp` stdio Model Context Protocol server, published via the tag-driven `mcp/v*` workflow.
