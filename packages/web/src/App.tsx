@@ -11,10 +11,22 @@ import {
   type WorkloadBillResult,
   type WorkloadInput,
 } from "@aitariff/core";
-import { Moon, RefreshCw, Sun, Terminal, Zap } from "lucide-react";
+import {
+  Check,
+  ClipboardCopy,
+  Download,
+  LayoutGrid,
+  Moon,
+  RefreshCw,
+  Sun,
+  Table2,
+  Terminal,
+  Zap,
+} from "lucide-react";
 import type React from "react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useModelCatalog } from "./catalog/useModelCatalog.js";
+import { ComparisonTable } from "./components/arbitrage/ComparisonTable.js";
 import { ModelTable } from "./components/arbitrage/ModelTable.js";
 import { WorkloadCalculator } from "./components/calculator/WorkloadCalculator.js";
 import { FilterPanel } from "./components/filters/FilterPanel.js";
@@ -22,6 +34,9 @@ import { SearchBar } from "./components/filters/SearchBar.js";
 import { SortControl, type SortDirection } from "./components/filters/SortControl.js";
 import { FormulaAuditModal } from "./components/modal/FormulaAuditModal.js";
 import { McpGuideModal } from "./components/modal/McpGuideModal.js";
+import { Button } from "./components/ui/button.js";
+import { ToggleGroup, ToggleGroupItem } from "./components/ui/toggle-group.js";
+import { downloadCsv, exportToCsv, exportToMarkdown } from "./lib/export.js";
 import { useUrlState } from "./state/useUrlState.js";
 import { useTheme } from "./theme/useTheme.js";
 
@@ -41,6 +56,9 @@ const URL_KEY_BY_FILTER_ID: Record<string, keyof UrlState> = {
 
 const SORT_REGISTRY = createDefaultSortRegistry();
 
+const COPIED_FEEDBACK_MS = 2000;
+const CSV_FILENAME = "aitariff-comparison.csv";
+
 export function App(): React.JSX.Element {
   const { catalog, isLoading, error } = useModelCatalog();
   const [urlState, setUrlState] = useUrlState();
@@ -52,8 +70,19 @@ export function App(): React.JSX.Element {
   } | null>(null);
   const [isMcpGuideOpen, setIsMcpGuideOpen] = useState(false);
   const [isCacheHitValid, setIsCacheHitValid] = useState(true);
+  const [isMarkdownCopied, setIsMarkdownCopied] = useState(false);
+  const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current !== null) {
+        clearTimeout(copyTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const query = urlState.query ?? "";
+  const view = urlState.view ?? "cards";
   const sortField: SortKey = urlState.sort ?? "blended";
   const sortDir: SortDirection = urlState.dir ?? "asc";
 
@@ -74,6 +103,7 @@ export function App(): React.JSX.Element {
   );
 
   const showBills = isCustomWorkload && isCacheHitValid;
+  const exportWorkload = showBills ? activeWorkload : undefined;
 
   const allModels = catalog?.models ?? [];
 
@@ -122,6 +152,27 @@ export function App(): React.JSX.Element {
       value === 0 ||
       (Array.isArray(value) && value.length === 0);
     setUrlState({ [urlKey]: isInactive ? undefined : value } as Partial<UrlState>);
+  };
+
+  const handleCopyMarkdown = async (): Promise<void> => {
+    const markdown = exportToMarkdown(displayedModels, exportWorkload);
+    try {
+      await navigator.clipboard.writeText(markdown);
+    } catch {
+      return;
+    }
+    setIsMarkdownCopied(true);
+    if (copyTimeoutRef.current !== null) {
+      clearTimeout(copyTimeoutRef.current);
+    }
+    copyTimeoutRef.current = setTimeout(() => {
+      setIsMarkdownCopied(false);
+      copyTimeoutRef.current = null;
+    }, COPIED_FEEDBACK_MS);
+  };
+
+  const handleExportCsv = () => {
+    downloadCsv(CSV_FILENAME, exportToCsv(displayedModels, exportWorkload));
   };
 
   const handleResetWorkload = () => {
@@ -223,19 +274,73 @@ export function App(): React.JSX.Element {
           />
         </div>
 
-        <main>
+        <main className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <ToggleGroup
+              type="single"
+              aria-label="Results view"
+              value={view}
+              onValueChange={(next) => {
+                if (next === "cards" || next === "table") {
+                  setUrlState({ view: next === "table" ? "table" : undefined });
+                }
+              }}
+            >
+              <ToggleGroupItem value="cards" aria-label="Cards view">
+                <LayoutGrid aria-hidden className="size-3.5" />
+                <span>Cards</span>
+              </ToggleGroupItem>
+              <ToggleGroupItem value="table" aria-label="Table view">
+                <Table2 aria-hidden className="size-3.5" />
+                <span>Table</span>
+              </ToggleGroupItem>
+            </ToggleGroup>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => void handleCopyMarkdown()}
+              >
+                {isMarkdownCopied ? (
+                  <Check aria-hidden className="size-3 text-emerald-600 dark:text-emerald-400" />
+                ) : (
+                  <ClipboardCopy aria-hidden className="size-3" />
+                )}
+                <span>{isMarkdownCopied ? "Copied!" : "Copy Markdown"}</span>
+              </Button>
+              <Button type="button" variant="outline" size="sm" onClick={handleExportCsv}>
+                <Download aria-hidden className="size-3" />
+                <span>Export CSV</span>
+              </Button>
+            </div>
+          </div>
+
           <div className="mb-2 flex items-center justify-between text-xs font-semibold tracking-wider text-zinc-500 uppercase dark:text-zinc-400">
-            <span>Canonical Model Arbitrage Groups</span>
+            <span>
+              {view === "table" ? "Flat Offering Comparison" : "Canonical Model Arbitrage Groups"}
+            </span>
             <span className="font-mono normal-case">
               {displayedModels.length} {displayedModels.length === 1 ? "host" : "hosts"} listed
             </span>
           </div>
 
-          <ModelTable
-            models={displayedModels}
-            workload={showBills ? activeWorkload : undefined}
-            onSelectBill={(bill, price) => setSelectedAudit({ bill, price })}
-          />
+          {view === "table" ? (
+            <ComparisonTable
+              models={displayedModels}
+              sortField={sortField}
+              sortDirection={sortDir}
+              onSort={(field, direction) => setUrlState({ sort: field, dir: direction })}
+              workload={exportWorkload}
+            />
+          ) : (
+            <ModelTable
+              models={displayedModels}
+              workload={exportWorkload}
+              onSelectBill={(bill, price) => setSelectedAudit({ bill, price })}
+            />
+          )}
         </main>
 
         {selectedAudit && (

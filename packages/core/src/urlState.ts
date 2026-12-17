@@ -16,6 +16,7 @@ export interface UrlState {
   vision?: boolean | undefined;
   reasoning?: boolean | undefined;
   tool_call?: boolean | undefined;
+  view?: "cards" | "table" | undefined;
 }
 
 export function encodeUrlState(state: UrlState): URLSearchParams {
@@ -61,6 +62,9 @@ export function encodeUrlState(state: UrlState): URLSearchParams {
   }
   if (state.tool_call) {
     params.set("tool_call", "1");
+  }
+  if (state.view === "table") {
+    params.set("view", "table");
   }
 
   return params;
@@ -131,6 +135,10 @@ export function decodeUrlState(input: URLSearchParams | string): UrlState {
   }
   if (readBooleanParam(params, "tool_call")) {
     state.tool_call = true;
+  }
+
+  if (params.get("view") === "table") {
+    state.view = "table";
   }
 
   return state;
