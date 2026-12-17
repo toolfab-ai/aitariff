@@ -1,4 +1,9 @@
-import { createDefaultFilterRegistry, type ModelPrice, type WorkloadBillResult, type WorkloadInput } from "@aitariff/core";
+import {
+  createDefaultFilterRegistry,
+  type ModelPrice,
+  type WorkloadBillResult,
+  type WorkloadInput,
+} from "@aitariff/core";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FilterPanel } from "../src/components/filters/FilterPanel.js";
@@ -71,10 +76,7 @@ describe("keyboard accessibility", () => {
     expect(document.activeElement).toBe(item);
     fireEvent.click(item);
 
-    expect(onChange).toHaveBeenCalledWith(
-      expect.objectContaining({ id: "provider" }),
-      ["openai"],
-    );
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ id: "provider" }), ["openai"]);
   });
 
   it("toggles the vision checkbox and reports the checked state", () => {
@@ -86,10 +88,7 @@ describe("keyboard accessibility", () => {
     checkbox.focus();
     fireEvent.click(checkbox);
 
-    expect(onChange).toHaveBeenCalledWith(
-      expect.objectContaining({ id: "vision" }),
-      true,
-    );
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ id: "vision" }), true);
   });
 
   it("changes the min-context slider with arrow keys", () => {
@@ -101,10 +100,7 @@ describe("keyboard accessibility", () => {
     thumb.focus();
     fireEvent.keyDown(thumb, { key: "ArrowRight" });
 
-    expect(onChange).toHaveBeenCalledWith(
-      expect.objectContaining({ id: "context" }),
-      8000,
-    );
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ id: "context" }), 8000);
   });
 
   it("opens the sort select with Enter and selects an option", () => {
