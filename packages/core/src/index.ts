@@ -34,6 +34,22 @@ export {
   rankByMonthlyBill,
 } from "./ranking.js";
 export {
+  type ActiveFilterValues,
+  applyRegistryFilters,
+  createDefaultFilterRegistry,
+  type DefaultFilterOptions,
+  type FilterDefinition,
+  type FilterOption,
+  FilterRegistry,
+  type FilterType,
+  isFilterActive,
+} from "./registry/filters.js";
+export {
+  createDefaultSortRegistry,
+  type SortDefinition,
+  SortRegistry,
+} from "./registry/sorts.js";
+export {
   CatalogSchema,
   ModelPriceSchema,
   WorkloadInputSchema,

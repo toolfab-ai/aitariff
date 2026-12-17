@@ -1,5 +1,7 @@
-import { blendedPrice } from "./ranking.js";
+import { createDefaultSortRegistry } from "./registry/sorts.js";
 import type { ModelPrice } from "./types.js";
+
+const DEFAULT_SORT_REGISTRY = createDefaultSortRegistry();
 
 export interface FilterCriteria {
   providers?: string[];
@@ -47,22 +49,7 @@ export function sortModels(
   sortBy: SortKey,
   direction: SortDirection = "asc",
 ): ModelPrice[] {
-  const valueFor = sortValueSelector(sortBy);
-  const sign = direction === "asc" ? 1 : -1;
-  return [...models].sort((a, b) => {
-    const diff = sign * (valueFor(a) - valueFor(b));
-    if (diff !== 0) return diff;
-    return a.canonicalName.localeCompare(b.canonicalName);
-  });
-}
-
-function sortValueSelector(sortBy: SortKey): (model: ModelPrice) => number {
-  switch (sortBy) {
-    case "input":
-      return (model) => model.inputPricePerMToken;
-    case "output":
-      return (model) => model.outputPricePerMToken;
-    case "blended":
-      return blendedPrice;
-  }
+  const definition = DEFAULT_SORT_REGISTRY.get(sortBy);
+  if (!definition) return [...models];
+  return [...models].sort((a, b) => definition.comparator(a, b, direction));
 }

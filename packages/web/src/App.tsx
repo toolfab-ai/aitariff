@@ -1,8 +1,13 @@
 import {
-  filterModels,
+  applyRegistryFilters,
+  createDefaultFilterRegistry,
+  createDefaultSortRegistry,
+  type FilterDefinition,
   type ModelPrice,
+  type SortKey,
   searchModels,
   sortModels,
+  type UrlState,
   type WorkloadBillResult,
   type WorkloadInput,
 } from "@aitariff/core";
@@ -14,11 +19,7 @@ import { ModelTable } from "./components/arbitrage/ModelTable.js";
 import { WorkloadCalculator } from "./components/calculator/WorkloadCalculator.js";
 import { FilterPanel } from "./components/filters/FilterPanel.js";
 import { SearchBar } from "./components/filters/SearchBar.js";
-import {
-  SortControl,
-  type SortDirection,
-  type SortField,
-} from "./components/filters/SortControl.js";
+import { SortControl, type SortDirection } from "./components/filters/SortControl.js";
 import { FormulaAuditModal } from "./components/modal/FormulaAuditModal.js";
 import { McpGuideModal } from "./components/modal/McpGuideModal.js";
 import { useUrlState } from "./state/useUrlState.js";
@@ -30,6 +31,15 @@ const DEFAULT_WORKLOAD: WorkloadInput = {
   outputTokens: 400,
   cacheHitRate: 0.2,
 };
+
+/** URL state key that stores each filter's value, keyed by filter id. */
+const URL_KEY_BY_FILTER_ID: Record<string, keyof UrlState> = {
+  provider: "providers",
+  vision: "vision",
+  context: "ctx",
+};
+
+const SORT_REGISTRY = createDefaultSortRegistry();
 
 export function App(): React.JSX.Element {
   const { catalog, isLoading, error } = useModelCatalog();
@@ -44,10 +54,7 @@ export function App(): React.JSX.Element {
   const [isCacheHitValid, setIsCacheHitValid] = useState(true);
 
   const query = urlState.query ?? "";
-  const selectedProviders = urlState.providers ?? [];
-  const requireVision = urlState.vision ?? false;
-  const minContext = urlState.ctx ?? 0;
-  const sortField: SortField = urlState.sort ?? "blended";
+  const sortField: SortKey = urlState.sort ?? "blended";
   const sortDir: SortDirection = urlState.dir ?? "asc";
 
   const isCustomWorkload =
@@ -78,6 +85,20 @@ export function App(): React.JSX.Element {
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [allModels]);
 
+  const filterRegistry = useMemo(
+    () => createDefaultFilterRegistry({ providers: availableProviders }),
+    [availableProviders],
+  );
+
+  const activeFilterValues = useMemo(
+    () => ({
+      provider: urlState.providers,
+      vision: urlState.vision,
+      context: urlState.ctx,
+    }),
+    [urlState.providers, urlState.vision, urlState.ctx],
+  );
+
   const displayedModels = useMemo(() => {
     let list = allModels;
 
@@ -85,22 +106,22 @@ export function App(): React.JSX.Element {
       list = searchModels(list, query);
     }
 
-    list = filterModels(list, {
-      ...(selectedProviders.length > 0 ? { providers: selectedProviders } : {}),
-      ...(requireVision ? { modalities: ["vision"] } : {}),
-      ...(minContext > 0 ? { minContextLength: minContext } : {}),
-    });
+    list = applyRegistryFilters(list, activeFilterValues, filterRegistry);
 
     list = sortModels(list, sortField, sortDir);
 
     return list;
-  }, [allModels, query, selectedProviders, requireVision, minContext, sortField, sortDir]);
+  }, [allModels, query, activeFilterValues, filterRegistry, sortField, sortDir]);
 
-  const handleToggleProvider = (provider: string) => {
-    const next = selectedProviders.includes(provider)
-      ? selectedProviders.filter((p) => p !== provider)
-      : [...selectedProviders, provider];
-    setUrlState({ providers: next.length > 0 ? next : undefined });
+  const handleFilterChange = (definition: FilterDefinition<unknown>, value: unknown) => {
+    const urlKey = URL_KEY_BY_FILTER_ID[definition.id];
+    if (!urlKey) return;
+    const isInactive =
+      value === undefined ||
+      value === false ||
+      value === 0 ||
+      (Array.isArray(value) && value.length === 0);
+    setUrlState({ [urlKey]: isInactive ? undefined : value } as Partial<UrlState>);
   };
 
   const handleResetWorkload = () => {
@@ -187,21 +208,18 @@ export function App(): React.JSX.Element {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <SearchBar value={query} onChange={(q) => setUrlState({ query: q || undefined })} />
             <SortControl
+              registry={SORT_REGISTRY}
               field={sortField}
               direction={sortDir}
-              onChangeField={(f) => setUrlState({ sort: f })}
+              onChangeField={(f) => setUrlState({ sort: f as SortKey })}
               onToggleDirection={() => setUrlState({ dir: sortDir === "asc" ? "desc" : "asc" })}
             />
           </div>
 
           <FilterPanel
-            availableProviders={availableProviders}
-            selectedProviders={selectedProviders}
-            onToggleProvider={handleToggleProvider}
-            requireVision={requireVision}
-            onToggleVision={(v) => setUrlState({ vision: v ? true : undefined })}
-            minContextTokens={minContext}
-            onChangeMinContext={(c) => setUrlState({ ctx: c > 0 ? c : undefined })}
+            registry={filterRegistry}
+            values={activeFilterValues}
+            onChange={handleFilterChange}
           />
         </div>
 
