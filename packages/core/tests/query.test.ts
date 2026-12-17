@@ -169,6 +169,36 @@ describe("sortModels", () => {
     sortModels(models, "input", "desc");
     expect(models).toEqual(copy);
   });
+
+  it("breaks rate ties by canonical name ascending", () => {
+    const tied: ModelPrice[] = [
+      model({ id: "host-zeta", canonicalName: "zeta-model", inputPricePerMToken: 2 }),
+      model({ id: "host-alpha", canonicalName: "alpha-model", inputPricePerMToken: 2 }),
+      model({ id: "host-mid", canonicalName: "mid-model", inputPricePerMToken: 2 }),
+      model({ id: "host-cheap", canonicalName: "zeta-cheap", inputPricePerMToken: 1 }),
+    ];
+    expect(ids(sortModels(tied, "input", "asc"))).toEqual([
+      "host-cheap",
+      "host-alpha",
+      "host-mid",
+      "host-zeta",
+    ]);
+  });
+
+  it("breaks rate ties by canonical name ascending in descending order", () => {
+    const tied: ModelPrice[] = [
+      model({ id: "host-zeta", canonicalName: "zeta-model", inputPricePerMToken: 2 }),
+      model({ id: "host-alpha", canonicalName: "alpha-model", inputPricePerMToken: 2 }),
+      model({ id: "host-mid", canonicalName: "mid-model", inputPricePerMToken: 2 }),
+      model({ id: "host-top", canonicalName: "top-model", inputPricePerMToken: 3 }),
+    ];
+    expect(ids(sortModels(tied, "input", "desc"))).toEqual([
+      "host-top",
+      "host-alpha",
+      "host-mid",
+      "host-zeta",
+    ]);
+  });
 });
 
 describe("combined search, filter and sort", () => {

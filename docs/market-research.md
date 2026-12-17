@@ -1,4 +1,6 @@
-# AITariff (LLM Comparator) — Market Research & Differentiation
+# AITariff — Market Research & Differentiation
+
+> **Naming history:** originally published as *AITariff (LLM Comparator)*. The project is now named *AITariff*; the old working name `llm-comparator` is retained only in historical references.
 
 Status: updated v0.2 (incorporating live web verification & competitive audit, Dec 2026)  
 Scope: internal strategy document for the `AITariff` (`aitariff`) client-side app (target deployment: `toolfab.github.io/aitariff`).  

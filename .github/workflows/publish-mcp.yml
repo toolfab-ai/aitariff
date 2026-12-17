@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   id-token: write
 
 jobs:
@@ -59,6 +59,12 @@ jobs:
       - name: Pack dry-run
         working-directory: packages/mcp
         run: pnpm pack --dry-run
+
+      - name: Create GitHub Release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --generate-notes
 
       - name: Publish to npm
         if: github.ref_type == 'tag'

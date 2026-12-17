@@ -88,7 +88,7 @@ Open `http://localhost:5173` in a modern browser (Chrome, Firefox, or Safari).
 Verify the MCP package via stdio or direct CLI invocation:
 
 ```bash
-pnpm --filter @aitariff/mcp build
+pnpm --filter @toolfab-ai/aitariff-mcp build
 node packages/mcp/dist/index.js
 ```
 

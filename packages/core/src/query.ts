@@ -49,7 +49,11 @@ export function sortModels(
 ): ModelPrice[] {
   const valueFor = sortValueSelector(sortBy);
   const sign = direction === "asc" ? 1 : -1;
-  return [...models].sort((a, b) => sign * (valueFor(a) - valueFor(b)));
+  return [...models].sort((a, b) => {
+    const diff = sign * (valueFor(a) - valueFor(b));
+    if (diff !== 0) return diff;
+    return a.canonicalName.localeCompare(b.canonicalName);
+  });
 }
 
 function sortValueSelector(sortBy: SortKey): (model: ModelPrice) => number {

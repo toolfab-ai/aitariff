@@ -1,4 +1,6 @@
-# AITariff (LLM Comparator) MVP Implementation Plan
+# AITariff MVP Implementation Plan
+
+> **Naming history:** this project was originally named *LLM Comparator* (`llm-comparator`, `@llm-comparator/*`, `projects/llm-comparator/`). It was renamed to *AITariff* (`aitariff`, `@aitariff/*`) in the `rename-llm-comparator-to-aitariff` change, and the MCP package is published as `@toolfab-ai/aitariff-mcp`. Commit scopes and paths below use the new names; the original names are kept in the table at the end of this document.
 
 This document defines the atomic, commit-by-commit roadmap for the **AITariff** MVP, fulfilling Backlog items `TASK-2` (`TASK-2.1` through `TASK-2.5`).
 
@@ -6,7 +8,7 @@ This document defines the atomic, commit-by-commit roadmap for the **AITariff** 
 
 ## 1. Scope Decisions & Principles
 
-1. **Workspace Location:** `projects/llm-comparator/` as the pnpm monorepo root with `packages/core`, `packages/web`, and `packages/mcp` (`@llm-comparator/mcp`).
+1. **Workspace Location:** `projects/aitariff/` as the pnpm monorepo root with `packages/core`, `packages/web`, and `packages/mcp` (`@toolfab-ai/aitariff-mcp`).
 2. **Storage:** `localStorage` with versioned schema snapshotting (`schemaVersion: 1`) for offline load (matches `TASK-2.2` AC2).
 3. **Workload Scope:** MVP focuses on requests/month, input tokens, output tokens, and prompt cache hit rate (0–95%). Batch offload and reasoning multipliers are structured into the extensible engine interface for post-MVP.
 4. **Formula Transparency:** Formula audit breakdown modal is included in MVP; Markdown/CSV export is deferred to post-MVP.
@@ -34,23 +36,23 @@ Phase 8: Docs & Manual Verification    C38
 
 ### Phase 0: Workspace & Package Scaffolding (TASK-2.4)
 
-#### C1. `chore(llm-comparator): scaffold pnpm workspace root`
-- **Files:** `projects/llm-comparator/package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json`, `biome.json`, `.gitignore`, `.nvmrc`
+#### C1. `chore(aitariff): scaffold pnpm workspace root`
+- **Files:** `projects/aitariff/package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json`, `biome.json`, `.gitignore`, `.nvmrc`
 - **Deliverables:** Workspace configuration covering `packages/*`.
 - **Verification:** `pnpm install` succeeds cleanly.
 
-#### C2. `chore(core): scaffold @llm-comparator/core package`
+#### C2. `chore(core): scaffold @aitariff/core package`
 - **Files:** `packages/core/{package.json,tsconfig.json,vitest.config.ts,src/index.ts}`
 - **Deliverables:** Core library package configured with Vitest and TS build.
-- **Verification:** `pnpm --filter @llm-comparator/core build && pnpm --filter @llm-comparator/core test` runs clean.
+- **Verification:** `pnpm --filter @aitariff/core build && pnpm --filter @aitariff/core test` runs clean.
 
 #### C3. `chore(web): scaffold static SPA with Vite and React`
-- **Files:** `packages/web/{package.json,vite.config.ts,index.html,src/main.tsx,src/App.tsx}` with dependency on `@llm-comparator/core`.
+- **Files:** `packages/web/{package.json,vite.config.ts,index.html,src/main.tsx,src/App.tsx}` with dependency on `@aitariff/core`.
 - **Deliverables:** Static SPA base loading core import.
-- **Verification:** `pnpm --filter @llm-comparator/web build` outputs `dist/index.html`.
+- **Verification:** `pnpm --filter @aitariff/web build` outputs `dist/index.html`.
 
-#### C4. `ci(llm-comparator): add lint, typecheck, and test workflow`
-- **Files:** `.github/workflows/llm-comparator.yml` (path-filtered to `projects/llm-comparator/**`).
+#### C4. `ci(aitariff): add lint, typecheck, and test workflow`
+- **Files:** `.github/workflows/aitariff.yml` (path-filtered to `projects/aitariff/**`).
 - **Deliverables:** Local scripts and CI definition for lint, typecheck, test, and build.
 - **Verification:** `pnpm -r lint && pnpm -r typecheck && pnpm -r test && pnpm -r build` passes locally.
 
@@ -227,7 +229,7 @@ Phase 8: Docs & Manual Verification    C38
 
 ### Phase 7: MCP CLI Package (TASK-2.5)
 
-#### C34. `chore(mcp): scaffold @llm-comparator/mcp stdio server`
+#### C34. `chore(mcp): scaffold @toolfab-ai/aitariff-mcp stdio server`
 - **Files:** `packages/mcp/{package.json,tsconfig.json,src/index.ts}`
 - **Deliverables:** Stdio server using `@modelcontextprotocol/sdk`.
 - **Verification:** Server starts and completes protocol handshake over stdio.
@@ -251,7 +253,20 @@ Phase 8: Docs & Manual Verification    C38
 
 ### Phase 8: Docs & Manual Verification Handoff
 
-#### C38. `docs(llm-comparator): add README and manual verification guide`
-- **Files:** `projects/llm-comparator/README.md`, `CHANGELOG.md` (`[Unreleased]`), `projects/llm-comparator/docs/manual-verification.md`
+#### C38. `docs(aitariff): add README and manual verification guide`
+- **Files:** `projects/aitariff/README.md`, `CHANGELOG.md` (`[Unreleased]`), `projects/aitariff/docs/manual-verification.md`
 - **Deliverables:** Full developer and user documentation.
 - **Verification:** Manual verification checklist ready for handoff.
+
+---
+
+## Appendix: Naming History
+
+| Item | Original (historical) | Current |
+|---|---|---|
+| Project name | LLM Comparator | AITariff |
+| Monorepo root path | `projects/llm-comparator/` | repository root (planning-doc paths use `projects/aitariff/`) |
+| Core package | `@llm-comparator/core` | `@aitariff/core` |
+| Web package | `@llm-comparator/web` | `@aitariff/web` |
+| MCP package | `@llm-comparator/mcp` | `@toolfab-ai/aitariff-mcp` |
+| CI workflow | `.github/workflows/llm-comparator.yml` | `.github/workflows/ci.yml` |
