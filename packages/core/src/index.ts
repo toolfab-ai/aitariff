@@ -2,7 +2,7 @@ export const CORE_PACKAGE_NAME = "@aitariff/core" as const;
 
 export { LiteLLMAdapter } from "./adapters/litellm.js";
 export type { AdapterResult, CatalogAdapter } from "./adapters/types.js";
-export { computeMonthlyBill } from "./calculator.js";
+export { computeMonthlyBill, validateCacheHitRate } from "./calculator.js";
 export {
   CanonicalRegistry,
   type CanonicalRule,
@@ -46,7 +46,12 @@ export {
   type WorkloadCostBreakdown,
   type WorkloadInput,
 } from "./types.js";
-export { perMToTokens, perTokenToPerM, TOKENS_PER_MILLION } from "./units.js";
+export {
+  parseTokenShorthand,
+  perMToTokens,
+  perTokenToPerM,
+  TOKENS_PER_MILLION,
+} from "./units.js";
 export {
   decodeUrlState,
   encodeUrlState,

@@ -41,6 +41,7 @@ export function App(): React.JSX.Element {
     price: ModelPrice;
   } | null>(null);
   const [isMcpGuideOpen, setIsMcpGuideOpen] = useState(false);
+  const [isCacheHitValid, setIsCacheHitValid] = useState(true);
 
   const query = urlState.query ?? "";
   const selectedProviders = urlState.providers ?? [];
@@ -64,6 +65,8 @@ export function App(): React.JSX.Element {
     }),
     [urlState.req, urlState.in, urlState.out, urlState.cache],
   );
+
+  const showBills = isCustomWorkload && isCacheHitValid;
 
   const allModels = catalog?.models ?? [];
 
@@ -177,6 +180,7 @@ export function App(): React.JSX.Element {
             })
           }
           onReset={handleResetWorkload}
+          onCacheHitValidityChange={setIsCacheHitValid}
         />
 
         <div className="space-y-3">
@@ -211,7 +215,7 @@ export function App(): React.JSX.Element {
 
           <ModelTable
             models={displayedModels}
-            workload={isCustomWorkload ? activeWorkload : undefined}
+            workload={showBills ? activeWorkload : undefined}
             onSelectBill={(bill, price) => setSelectedAudit({ bill, price })}
           />
         </main>
