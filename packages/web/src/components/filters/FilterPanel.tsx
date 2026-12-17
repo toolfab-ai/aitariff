@@ -1,4 +1,7 @@
 import type React from "react";
+import { Checkbox } from "../ui/checkbox.js";
+import { Slider } from "../ui/slider.js";
+import { ToggleGroup, ToggleGroupItem } from "../ui/toggle-group.js";
 
 export interface FilterPanelProps {
   availableProviders: string[];
@@ -9,6 +12,9 @@ export interface FilterPanelProps {
   minContextTokens: number;
   onChangeMinContext: (tokens: number) => void;
 }
+
+const CONTEXT_LABEL_ID = "filter-min-context-label";
+const VISION_ID = "filter-vision";
 
 export function FilterPanel({
   availableProviders,
@@ -25,49 +31,57 @@ export function FilterPanel({
         <span className="text-xs font-semibold tracking-wider text-zinc-500 uppercase dark:text-zinc-400">
           Providers
         </span>
-        <div className="mt-2 flex max-h-32 flex-wrap gap-1.5 overflow-y-auto">
-          {availableProviders.map((provider) => {
-            const isSelected = selectedProviders.includes(provider);
-            return (
-              <button
-                type="button"
-                key={provider}
-                aria-pressed={isSelected}
-                onClick={() => onToggleProvider(provider)}
-                className={`cursor-pointer rounded-full border px-2.5 py-1 text-xs transition ${
-                  isSelected
-                    ? "border-zinc-900 bg-zinc-900 font-medium text-zinc-50 dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900"
-                    : "border-zinc-200 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-                }`}
-              >
-                {provider}
-              </button>
-            );
-          })}
-        </div>
+        <ToggleGroup
+          type="multiple"
+          aria-label="Providers"
+          value={selectedProviders}
+          onValueChange={(next: string[]) => {
+            const added = next.find((p) => !selectedProviders.includes(p));
+            const removed = selectedProviders.find((p) => !next.includes(p));
+            const changed = added ?? removed;
+            if (changed !== undefined) onToggleProvider(changed);
+          }}
+          className="mt-2 max-h-32 overflow-y-auto"
+        >
+          {availableProviders.map((provider) => (
+            <ToggleGroupItem
+              key={provider}
+              value={provider}
+              className="data-[state=on]:font-medium"
+            >
+              {provider}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-4 border-t border-zinc-100 pt-3 dark:border-zinc-800">
-        <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-zinc-700 dark:text-zinc-300">
-          <input
-            type="checkbox"
+        <label
+          htmlFor={VISION_ID}
+          className="flex cursor-pointer items-center gap-2 text-xs font-medium text-zinc-700 dark:text-zinc-300"
+        >
+          <Checkbox
+            id={VISION_ID}
             checked={requireVision}
-            onChange={(e) => onToggleVision(e.target.checked)}
-            className="size-4 cursor-pointer rounded border-zinc-300 accent-zinc-900 dark:border-zinc-600 dark:accent-zinc-100"
+            onCheckedChange={(checked) => onToggleVision(checked === true)}
           />
           Vision capable only
         </label>
 
         <div className="flex items-center gap-3 text-xs">
-          <span className="text-zinc-500 dark:text-zinc-400">Min context</span>
-          <input
-            type="range"
+          <span id={CONTEXT_LABEL_ID} className="text-zinc-500 dark:text-zinc-400">
+            Min context
+          </span>
+          <Slider
+            aria-labelledby={CONTEXT_LABEL_ID}
             min={0}
             max={200000}
             step={8000}
-            value={minContextTokens}
-            onChange={(e) => onChangeMinContext(Number(e.target.value))}
-            className="w-28 cursor-pointer accent-zinc-900 dark:accent-zinc-100"
+            value={[minContextTokens]}
+            onValueChange={([next]) => {
+              if (next !== undefined) onChangeMinContext(next);
+            }}
+            className="w-28"
           />
           <span className="w-12 text-right font-mono text-zinc-700 tabular-nums dark:text-zinc-300">
             {(minContextTokens / 1000).toFixed(0)}k

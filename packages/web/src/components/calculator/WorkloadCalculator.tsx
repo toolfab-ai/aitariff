@@ -1,11 +1,12 @@
 import { parseTokenShorthand, validateCacheHitRate, type WorkloadInput } from "@aitariff/core";
 import { Calculator, RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Button } from "../ui/button.js";
+import { Input } from "../ui/input.js";
+import { Slider } from "../ui/slider.js";
 import { WORKLOAD_PRESETS } from "./presets.js";
 
-const SLIDER_CLASS = "w-full cursor-pointer accent-zinc-900 dark:accent-zinc-100";
-const TEXT_INPUT_CLASS =
-  "w-full rounded-md border border-zinc-200 bg-white px-2 py-1 font-mono text-xs text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100";
+const TEXT_INPUT_CLASS = "rounded-md px-2 py-1 font-mono text-xs";
 const TOKEN_ERROR_MESSAGE = "Enter a token count such as 2500, 2.5K or 1M";
 const CACHE_EMPTY_MESSAGE = "Enter a cache hit ratio between 0 and 0.95";
 
@@ -57,7 +58,7 @@ function TokenShorthandInput({ id, label, value, onCommit }: TokenShorthandInput
       <label htmlFor={id} className="mb-1 block text-zinc-500 dark:text-zinc-400">
         {label}
       </label>
-      <input
+      <Input
         id={id}
         type="text"
         inputMode="decimal"
@@ -133,26 +134,30 @@ export function WorkloadCalculator({
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs text-zinc-400 dark:text-zinc-500">Presets:</span>
           {WORKLOAD_PRESETS.map((preset) => (
-            <button
+            <Button
               type="button"
               key={preset.id}
+              variant="outline"
+              size="sm"
               onClick={() => onChange(preset.workload)}
-              className="cursor-pointer rounded-md border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-800/60 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
               title={preset.description}
+              className="bg-zinc-50 font-medium dark:bg-zinc-800/60"
             >
               {preset.name}
-            </button>
+            </Button>
           ))}
           {isCustomWorkload && (
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={onReset}
-              className="flex cursor-pointer items-center gap-1 rounded-md border border-zinc-200 bg-white px-2 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400"
               title="Reset to standard rates per 1M tokens"
+              className="font-medium text-zinc-600 dark:text-zinc-400"
             >
               <RotateCcw className="size-3" />
               <span>Reset ($/1M)</span>
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -166,50 +171,46 @@ export function WorkloadCalculator({
 
       <div className="grid grid-cols-1 gap-4 text-xs sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <label className="mb-1 block text-zinc-500 dark:text-zinc-400" htmlFor="req-slider">
+          <span id="req-slider-label" className="mb-1 block text-zinc-500 dark:text-zinc-400">
             Monthly Requests:{" "}
             <span className="font-mono font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
               {workload.requestsPerMonth.toLocaleString()}
             </span>
-          </label>
-          <input
-            id="req-slider"
-            type="range"
+          </span>
+          <Slider
+            aria-labelledby="req-slider-label"
             min={1000}
             max={500000}
             step={1000}
-            value={workload.requestsPerMonth}
-            onChange={(e) =>
+            value={[workload.requestsPerMonth]}
+            onValueChange={([next]) =>
               onChange({
                 ...workload,
-                requestsPerMonth: Math.max(1, Number(e.target.value)),
+                requestsPerMonth: Math.max(1, next ?? workload.requestsPerMonth),
               })
             }
-            className={SLIDER_CLASS}
           />
         </div>
 
         <div>
-          <label className="mb-1 block text-zinc-500 dark:text-zinc-400" htmlFor="in-tokens-slider">
+          <span id="in-tokens-slider-label" className="mb-1 block text-zinc-500 dark:text-zinc-400">
             Avg Input Tokens:{" "}
             <span className="font-mono font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
               {workload.inputTokens.toLocaleString()}
             </span>
-          </label>
-          <input
-            id="in-tokens-slider"
-            type="range"
+          </span>
+          <Slider
+            aria-labelledby="in-tokens-slider-label"
             min={100}
             max={64000}
             step={100}
-            value={workload.inputTokens}
-            onChange={(e) =>
+            value={[workload.inputTokens]}
+            onValueChange={([next]) =>
               onChange({
                 ...workload,
-                inputTokens: Math.max(0, Number(e.target.value)),
+                inputTokens: Math.max(0, next ?? workload.inputTokens),
               })
             }
-            className={SLIDER_CLASS}
           />
           <TokenShorthandInput
             id="in-tokens-input"
@@ -220,29 +221,27 @@ export function WorkloadCalculator({
         </div>
 
         <div>
-          <label
+          <span
+            id="out-tokens-slider-label"
             className="mb-1 block text-zinc-500 dark:text-zinc-400"
-            htmlFor="out-tokens-slider"
           >
             Avg Output Tokens:{" "}
             <span className="font-mono font-semibold text-zinc-900 tabular-nums dark:text-zinc-100">
               {workload.outputTokens.toLocaleString()}
             </span>
-          </label>
-          <input
-            id="out-tokens-slider"
-            type="range"
+          </span>
+          <Slider
+            aria-labelledby="out-tokens-slider-label"
             min={50}
             max={16000}
             step={50}
-            value={workload.outputTokens}
-            onChange={(e) =>
+            value={[workload.outputTokens]}
+            onValueChange={([next]) =>
               onChange({
                 ...workload,
-                outputTokens: Math.max(0, Number(e.target.value)),
+                outputTokens: Math.max(0, next ?? workload.outputTokens),
               })
             }
-            className={SLIDER_CLASS}
           />
           <TokenShorthandInput
             id="out-tokens-input"
@@ -256,7 +255,7 @@ export function WorkloadCalculator({
           <label className="mb-1 block text-zinc-500 dark:text-zinc-400" htmlFor="cache-hit-input">
             Cache Hit Ratio (0–0.95)
           </label>
-          <input
+          <Input
             id="cache-hit-input"
             type="text"
             inputMode="decimal"
@@ -278,26 +277,24 @@ export function WorkloadCalculator({
         </div>
 
         <div>
-          <label className="mb-1 block text-zinc-500 dark:text-zinc-400" htmlFor="cache-hit-slider">
+          <span id="cache-hit-slider-label" className="mb-1 block text-zinc-500 dark:text-zinc-400">
             Prompt Cache Hit:{" "}
             <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
               {(workload.cacheHitRate * 100).toFixed(0)}%
             </span>
-          </label>
-          <input
-            id="cache-hit-slider"
-            type="range"
+          </span>
+          <Slider
+            aria-labelledby="cache-hit-slider-label"
             min={0}
             max={0.95}
             step={0.05}
-            value={workload.cacheHitRate}
-            onChange={(e) =>
+            value={[workload.cacheHitRate]}
+            onValueChange={([next]) =>
               onChange({
                 ...workload,
-                cacheHitRate: Math.min(0.95, Math.max(0, Number(e.target.value))),
+                cacheHitRate: Math.min(0.95, Math.max(0, next ?? workload.cacheHitRate)),
               })
             }
-            className={SLIDER_CLASS}
           />
         </div>
       </div>

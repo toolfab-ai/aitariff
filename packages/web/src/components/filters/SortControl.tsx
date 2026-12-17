@@ -1,4 +1,6 @@
 import type React from "react";
+import { Button } from "../ui/button.js";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select.js";
 
 export type SortField = "input" | "output" | "blended";
 export type SortDirection = "asc" | "desc";
@@ -19,24 +21,25 @@ export function SortControl({
   return (
     <div className="flex items-center gap-2 text-xs">
       <span className="text-zinc-500 dark:text-zinc-400">Sort by</span>
-      <select
-        value={field}
-        onChange={(e) => onChangeField(e.target.value as SortField)}
-        aria-label="Sort by"
-        className="cursor-pointer rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 font-medium text-zinc-700 shadow-sm focus:ring-2 focus:ring-zinc-400/30 focus:outline-hidden dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
-      >
-        <option value="blended">Blended Rate (3:1)</option>
-        <option value="input">Input Rate</option>
-        <option value="output">Output Rate</option>
-      </select>
-      <button
+      <Select value={field} onValueChange={(value) => onChangeField(value as SortField)}>
+        <SelectTrigger aria-label="Sort by" className="font-medium">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="blended">Blended Rate (3:1)</SelectItem>
+          <SelectItem value="input">Input Rate</SelectItem>
+          <SelectItem value="output">Output Rate</SelectItem>
+        </SelectContent>
+      </Select>
+      <Button
         type="button"
+        variant="outline"
         onClick={onToggleDirection}
-        className="cursor-pointer rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 font-medium text-zinc-700 shadow-sm transition hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
         title="Toggle ascending / descending"
+        className="px-2.5 py-1.5 font-medium text-zinc-700 dark:text-zinc-300"
       >
         {direction === "asc" ? "▲ Asc" : "▼ Desc"}
-      </button>
+      </Button>
     </div>
   );
 }

@@ -1,6 +1,14 @@
 import type { ModelPrice, WorkloadBillResult, WorkloadInput } from "@aitariff/core";
-import { X } from "lucide-react";
 import type React from "react";
+import { Button } from "../ui/button.js";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../ui/dialog.js";
 
 export interface FormulaAuditModalProps {
   bill: WorkloadBillResult;
@@ -33,31 +41,19 @@ export function FormulaAuditModal({
   const totalOutTokens = Math.round(req * outTok);
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="formula-audit-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/50 p-4 backdrop-blur-xs"
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
     >
-      <div className="w-full max-w-lg rounded-xl border border-zinc-200 bg-white p-6 shadow-xl dark:border-zinc-800 dark:bg-zinc-900">
-        <div className="flex items-start justify-between gap-4 border-b border-zinc-100 pb-3 dark:border-zinc-800">
-          <div>
-            <h3 id="formula-audit-title" className="font-semibold text-zinc-900 dark:text-zinc-100">
-              Formula Breakdown
-            </h3>
-            <p className="mt-0.5 font-mono text-xs text-zinc-500 dark:text-zinc-400">
-              {price.provider} · {price.id}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="cursor-pointer rounded-md p-1 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
-          >
-            <X aria-hidden className="size-4" />
-          </button>
-        </div>
+      <DialogContent className="max-w-lg gap-0">
+        <DialogHeader className="pb-3">
+          <DialogTitle id="formula-audit-title">Formula Breakdown</DialogTitle>
+          <DialogDescription className="font-mono">
+            {price.provider} · {price.id}
+          </DialogDescription>
+        </DialogHeader>
 
         <div className="mt-4 space-y-3 font-mono text-sm">
           <div className={SECTION_CLASS}>
@@ -105,16 +101,12 @@ export function FormulaAuditModal({
           </div>
         </div>
 
-        <div className="mt-5 flex justify-end">
-          <button
-            type="button"
-            onClick={onClose}
-            className="cursor-pointer rounded-md bg-zinc-900 px-4 py-2 text-xs font-semibold text-zinc-50 shadow-sm transition hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
-          >
+        <DialogFooter className="mt-5">
+          <Button type="button" onClick={onClose}>
             Close
-          </button>
-        </div>
-      </div>
-    </div>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
