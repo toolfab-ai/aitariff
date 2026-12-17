@@ -51,18 +51,18 @@ export function App(): React.JSX.Element {
 
   const isCustomWorkload =
     urlState.req !== undefined ||
-    urlState.in !== undefined ||
-    urlState.out !== undefined ||
+    urlState.in_tokens !== undefined ||
+    urlState.out_tokens !== undefined ||
     urlState.cache !== undefined;
 
   const activeWorkload: WorkloadInput = useMemo(
     () => ({
       requestsPerMonth: urlState.req ?? DEFAULT_WORKLOAD.requestsPerMonth,
-      inputTokens: urlState.in ?? DEFAULT_WORKLOAD.inputTokens,
-      outputTokens: urlState.out ?? DEFAULT_WORKLOAD.outputTokens,
+      inputTokens: urlState.in_tokens ?? DEFAULT_WORKLOAD.inputTokens,
+      outputTokens: urlState.out_tokens ?? DEFAULT_WORKLOAD.outputTokens,
       cacheHitRate: urlState.cache ?? DEFAULT_WORKLOAD.cacheHitRate,
     }),
-    [urlState.req, urlState.in, urlState.out, urlState.cache],
+    [urlState.req, urlState.in_tokens, urlState.out_tokens, urlState.cache],
   );
 
   const allModels = catalog?.models ?? [];
@@ -103,8 +103,8 @@ export function App(): React.JSX.Element {
   const handleResetWorkload = () => {
     setUrlState({
       req: undefined,
-      in: undefined,
-      out: undefined,
+      in_tokens: undefined,
+      out_tokens: undefined,
       cache: undefined,
     });
   };
@@ -171,8 +171,8 @@ export function App(): React.JSX.Element {
           onChange={(w) =>
             setUrlState({
               req: w.requestsPerMonth,
-              in: w.inputTokens,
-              out: w.outputTokens,
+              in_tokens: w.inputTokens,
+              out_tokens: w.outputTokens,
               cache: w.cacheHitRate,
             })
           }
