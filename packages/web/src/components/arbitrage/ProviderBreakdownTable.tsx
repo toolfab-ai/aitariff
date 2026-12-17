@@ -6,6 +6,8 @@ import {
   type WorkloadInput,
 } from "@aitariff/core";
 import { useMemo } from "react";
+import { Button } from "../ui/button.js";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table.js";
 
 export interface ProviderBreakdownTableProps {
   hosts: ModelPrice[];
@@ -80,73 +82,62 @@ export function ProviderBreakdownTable({
   const rows = useMemo(() => buildBreakdownRows(hosts, workload), [hosts, workload]);
 
   return (
-    <div className="mt-4 overflow-x-auto rounded-lg border border-zinc-200/80 dark:border-zinc-800/80">
-      <table className="w-full border-collapse text-left text-xs">
-        <thead>
-          <tr className="border-b border-zinc-200 bg-zinc-50/75 font-semibold text-zinc-500 uppercase dark:border-zinc-800 dark:bg-zinc-800/40 dark:text-zinc-400">
-            <th scope="col" className="px-3 py-2.5">
-              Model
-            </th>
-            <th scope="col" className="px-3 py-2.5">
-              Provider
-            </th>
-            <th scope="col" className="px-3 py-2.5">
-              Input / 1M
-            </th>
-            <th scope="col" className="px-3 py-2.5">
-              Output / 1M
-            </th>
-            <th scope="col" className="px-3 py-2.5">
-              Cache Read / 1M
-            </th>
-            <th scope="col" className="px-3 py-2.5">
-              Context
-            </th>
-            <th scope="col" className="px-3 py-2.5 text-right">
-              {workload ? "Monthly Bill" : "Blended Rate (3:1)"}
-            </th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-zinc-100 font-mono text-zinc-700 dark:divide-zinc-800/60 dark:text-zinc-300">
-          {rows.map((row) => (
-            <tr
-              key={row.price.id}
-              className="transition-colors hover:bg-zinc-50/80 dark:hover:bg-zinc-800/30"
-            >
-              <td className="px-3 py-2 font-sans text-zinc-900 dark:text-zinc-100">
-                <div className="break-all font-mono font-medium" title={row.price.id}>
-                  {row.price.id}
-                </div>
-              </td>
-              <td className="px-3 py-2 font-sans text-zinc-500 dark:text-zinc-400">
-                {row.price.provider}
-              </td>
-              <td className="px-3 py-2">{formatRate(row.price.inputPricePerMToken)}</td>
-              <td className="px-3 py-2">{formatRate(row.price.outputPricePerMToken)}</td>
-              <td className="px-3 py-2">{formatRate(row.price.cacheReadPricePerMToken)}</td>
-              <td className="px-3 py-2">{formatContext(row.price.contextLength)}</td>
-              <td className="px-3 py-2 text-right font-semibold text-zinc-900 dark:text-zinc-100">
-                {workload && row.bill ? (
-                  onSelectBill ? (
-                    <button
-                      type="button"
-                      onClick={() => row.bill && onSelectBill(row.bill, row.price)}
-                      className="cursor-pointer rounded px-1 underline decoration-zinc-400 underline-offset-4 transition hover:text-blue-600 hover:decoration-blue-500 dark:hover:text-blue-400"
-                      title="Inspect formula breakdown"
-                    >
-                      {formatUsd(row.bill.totalMonthlyCost)}
-                    </button>
-                  ) : (
-                    formatUsd(row.bill.totalMonthlyCost)
-                  )
+    <Table className="mt-4 rounded-lg border border-zinc-200/80 font-mono dark:border-zinc-800/80">
+      <TableHeader>
+        <TableRow className="hover:bg-transparent">
+          <TableHead scope="col" className="font-sans">
+            Model
+          </TableHead>
+          <TableHead scope="col" className="font-sans">
+            Provider
+          </TableHead>
+          <TableHead scope="col">Input / 1M</TableHead>
+          <TableHead scope="col">Output / 1M</TableHead>
+          <TableHead scope="col">Cache Read / 1M</TableHead>
+          <TableHead scope="col">Context</TableHead>
+          <TableHead scope="col" className="text-right">
+            {workload ? "Monthly Bill" : "Blended Rate (3:1)"}
+          </TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody className="font-mono text-zinc-700 dark:text-zinc-300">
+        {rows.map((row) => (
+          <TableRow key={row.price.id}>
+            <TableCell className="font-sans text-zinc-900 dark:text-zinc-100">
+              <div className="break-all font-mono font-medium" title={row.price.id}>
+                {row.price.id}
+              </div>
+            </TableCell>
+            <TableCell className="font-sans text-zinc-500 dark:text-zinc-400">
+              {row.price.provider}
+            </TableCell>
+            <TableCell>{formatRate(row.price.inputPricePerMToken)}</TableCell>
+            <TableCell>{formatRate(row.price.outputPricePerMToken)}</TableCell>
+            <TableCell>{formatRate(row.price.cacheReadPricePerMToken)}</TableCell>
+            <TableCell>{formatContext(row.price.contextLength)}</TableCell>
+            <TableCell className="text-right font-semibold text-zinc-900 dark:text-zinc-100">
+              {workload && row.bill ? (
+                onSelectBill ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => row.bill && onSelectBill(row.bill, row.price)}
+                    className="h-auto cursor-pointer rounded px-1 font-semibold text-zinc-900 underline decoration-zinc-400 underline-offset-4 hover:text-blue-600 hover:decoration-blue-500 dark:text-zinc-100 dark:hover:text-blue-400"
+                    title="Inspect formula breakdown"
+                  >
+                    {formatUsd(row.bill.totalMonthlyCost)}
+                  </Button>
                 ) : (
-                  <span>{formatRate(row.blended)} / 1M</span>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+                  formatUsd(row.bill.totalMonthlyCost)
+                )
+              ) : (
+                <span>{formatRate(row.blended)} / 1M</span>
+              )}
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
   );
 }

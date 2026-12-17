@@ -1,5 +1,7 @@
 import type { ActiveFilterValues, FilterDefinition, FilterRegistry } from "@aitariff/core";
 import type React from "react";
+import { Checkbox } from "../ui/checkbox.js";
+import { Slider } from "../ui/slider.js";
 
 export interface FilterPanelProps {
   registry: FilterRegistry;
@@ -119,13 +121,16 @@ interface BooleanFilterProps {
 }
 
 function BooleanFilter({ definition, checked, onChange }: BooleanFilterProps): React.JSX.Element {
+  const id = `filter-${definition.id}`;
   return (
-    <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-zinc-700 dark:text-zinc-300">
-      <input
-        type="checkbox"
+    <label
+      htmlFor={id}
+      className="flex cursor-pointer items-center gap-2 text-xs font-medium text-zinc-700 dark:text-zinc-300"
+    >
+      <Checkbox
+        id={id}
         checked={checked}
-        onChange={(e) => onChange(definition, e.target.checked)}
-        className="size-4 cursor-pointer rounded border-zinc-300 accent-zinc-900 dark:border-zinc-600 dark:accent-zinc-100"
+        onCheckedChange={(val) => onChange(definition, val === true)}
       />
       {definition.label}
     </label>
@@ -139,17 +144,22 @@ interface RangeFilterProps {
 }
 
 function RangeFilter({ definition, value, onChange }: RangeFilterProps): React.JSX.Element {
+  const labelId = `filter-${definition.id}-label`;
   return (
     <div className="flex items-center gap-3 text-xs">
-      <span className="text-zinc-500 dark:text-zinc-400">{definition.label}</span>
-      <input
-        type="range"
+      <span id={labelId} className="text-zinc-500 dark:text-zinc-400">
+        {definition.label}
+      </span>
+      <Slider
+        aria-labelledby={labelId}
         min={definition.min ?? 0}
         max={definition.max}
         step={definition.step}
-        value={value}
-        onChange={(e) => onChange(definition, Number(e.target.value))}
-        className="w-28 cursor-pointer accent-zinc-900 dark:accent-zinc-100"
+        value={[value]}
+        onValueChange={([next]) => {
+          if (next !== undefined) onChange(definition, next);
+        }}
+        className="w-28"
       />
       <span className="w-12 text-right font-mono text-zinc-700 tabular-nums dark:text-zinc-300">
         {(value / 1000).toFixed(0)}k
