@@ -8,7 +8,7 @@ This guide provides end-to-end verification steps and a checklist for manually v
 
 1. Clone and install dependencies:
    ```bash
-   git clone https://github.com/toolfab/aitariff.git
+   git clone https://github.com/toolfab-ai/aitariff.git
    cd aitariff
    pnpm install
    ```

@@ -38,7 +38,7 @@ This repository is organized as a pnpm monorepo:
 
 ```bash
 # Clone the repository
-git clone https://github.com/toolfab/aitariff.git
+git clone https://github.com/toolfab-ai/aitariff.git
 cd aitariff
 
 # Install dependencies across all packages

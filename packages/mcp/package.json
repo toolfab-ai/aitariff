@@ -12,12 +12,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/toolfab/aitariff.git",
+    "url": "git+https://github.com/toolfab-ai/aitariff.git",
     "directory": "packages/mcp"
   },
-  "homepage": "https://github.com/toolfab/aitariff#readme",
+  "homepage": "https://github.com/toolfab-ai/aitariff#readme",
   "bugs": {
-    "url": "https://github.com/toolfab/aitariff/issues"
+    "url": "https://github.com/toolfab-ai/aitariff/issues"
   },
   "publishConfig": {
     "access": "public"
