@@ -7,8 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [@aitariff/mcp 0.1.0] - 2026-12-17
+
+First npm release of the `@aitariff/mcp` stdio Model Context Protocol server, published via the tag-driven `mcp/v*` workflow.
+
+### Added
+- `@aitariff/mcp` published to npm as a self-contained esbuild bundle (`dist/index.js`) with the `aitariff-mcp` binary, runnable via `npx -y @aitariff/mcp`.
+- npm release workflow (`.github/workflows/publish-mcp.yml`) triggered by `mcp/v*` tags, verifying the tag matches the package version before publishing with provenance.
+
 ### Changed
-- Rename monorepo packages to `@aitariff/core`, `@aitariff/web`, and `@aitariff/mcp`.
+- Rename monorepo packages to `@aitariff/core`, `@aitariff/web`, and `@aitariff/mcp` (previously `@llm-comparator/*`).
 
 ## [0.1.0] - 2026-12-16
 
