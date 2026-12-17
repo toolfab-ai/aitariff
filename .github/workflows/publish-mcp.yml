@@ -48,13 +48,13 @@ jobs:
         run: pnpm --filter @aitariff/core build
 
       - name: Typecheck MCP
-        run: pnpm --filter @aitariff/mcp typecheck
+        run: pnpm --filter @toolfab-ai/aitariff-mcp typecheck
 
       - name: Build bundled MCP distribution
-        run: pnpm --filter @aitariff/mcp build
+        run: pnpm --filter @toolfab-ai/aitariff-mcp build
 
       - name: Test MCP
-        run: pnpm --filter @aitariff/mcp test
+        run: pnpm --filter @toolfab-ai/aitariff-mcp test
 
       - name: Pack dry-run
         working-directory: packages/mcp

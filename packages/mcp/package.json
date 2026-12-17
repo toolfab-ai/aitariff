@@ -1,5 +1,5 @@
 {
-  "name": "@aitariff/mcp",
+  "name": "@toolfab-ai/aitariff-mcp",
   "version": "0.1.0",
   "description": "AITariff Model Context Protocol (MCP) server for LLM arbitrage pricing and workload calculations",
   "keywords": [

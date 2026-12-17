@@ -14,7 +14,7 @@ describe("AITariff MCP Stdio Process", () => {
     async () => {
       if (!existsSync(BIN_PATH)) {
         throw new Error(
-          `MCP bundle not found at ${BIN_PATH}. Run "pnpm --filter @aitariff/mcp build" before the tests.`,
+          `MCP bundle not found at ${BIN_PATH}. Run "pnpm --filter @toolfab-ai/aitariff-mcp build" before the tests.`,
         );
       }
 

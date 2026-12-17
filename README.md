@@ -21,7 +21,7 @@ This repository is organized as a pnpm monorepo:
 
 - **`packages/core` (`@aitariff/core`)**: Pure TypeScript calculation engine, LiteLLM pricing adapter, canonical model registry, unit normalizer, in-memory query engine, and URL state codec. Zero DOM dependencies.
 - **`packages/web` (`@aitariff/web`)**: Vite + React + SWR client-side single page app featuring canonical arbitrage cards, workload cost calculator, multi-facet filtering, formula audit modal, and bidirectional URL synchronization.
-- **`packages/mcp` (`@aitariff/mcp`)**: Model Context Protocol (MCP) local stdio CLI tool exposing model comparison and workload calculation tools to AI coding agents.
+- **`packages/mcp` (`@toolfab-ai/aitariff-mcp`)**: Model Context Protocol (MCP) local stdio CLI tool exposing model comparison and workload calculation tools to AI coding agents.
 
 ---
 
@@ -71,10 +71,10 @@ For full manual verification steps and the verification checklist, refer to [`do
 
 ### Running the MCP Tool (Stdio)
 
-The `@aitariff/mcp` server can be executed locally over stdio:
+The `@toolfab-ai/aitariff-mcp` server can be executed locally over stdio:
 
 ```bash
-pnpm --filter @aitariff/mcp build
+pnpm --filter @toolfab-ai/aitariff-mcp build
 node packages/mcp/dist/index.js
 ```
 
