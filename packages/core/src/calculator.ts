@@ -52,3 +52,11 @@ export function computeMonthlyBill(price: ModelPrice, workload: WorkloadInput): 
     totalMonthlyCost: totalCost,
   };
 }
+
+/** Checks that a prompt cache hit ratio is within the supported 0 to 0.95 range. */
+export function validateCacheHitRate(ratio: number): { valid: boolean; error?: string } {
+  if (Number.isFinite(ratio) && ratio >= 0 && ratio <= MAX_CACHE_HIT_RATE) {
+    return { valid: true };
+  }
+  return { valid: false, error: `Cache hit ratio must be between 0 and ${MAX_CACHE_HIT_RATE}` };
+}
