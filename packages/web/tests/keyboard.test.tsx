@@ -1,4 +1,4 @@
-import type { ModelPrice, WorkloadBillResult, WorkloadInput } from "@aitariff/core";
+import { createDefaultFilterRegistry, type ModelPrice, type WorkloadBillResult, type WorkloadInput } from "@aitariff/core";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FilterPanel } from "../src/components/filters/FilterPanel.js";
@@ -62,67 +62,49 @@ describe("keyboard accessibility", () => {
   });
 
   it("toggles a provider from its focusable toggle item", () => {
-    const onToggleProvider = vi.fn();
-    render(
-      <FilterPanel
-        availableProviders={["openai", "anthropic"]}
-        selectedProviders={[]}
-        onToggleProvider={onToggleProvider}
-        requireVision={false}
-        onToggleVision={() => {}}
-        minContextTokens={0}
-        onChangeMinContext={() => {}}
-      />,
-    );
+    const onChange = vi.fn();
+    const registry = createDefaultFilterRegistry({ providers: ["openai", "anthropic"] });
+    render(<FilterPanel registry={registry} values={{ provider: [] }} onChange={onChange} />);
 
     const item = screen.getByRole("button", { name: "openai" });
     item.focus();
     expect(document.activeElement).toBe(item);
     fireEvent.click(item);
 
-    expect(onToggleProvider).toHaveBeenCalledWith("openai");
+    expect(onChange).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "provider" }),
+      ["openai"],
+    );
   });
 
   it("toggles the vision checkbox and reports the checked state", () => {
-    const onToggleVision = vi.fn();
-    render(
-      <FilterPanel
-        availableProviders={[]}
-        selectedProviders={[]}
-        onToggleProvider={() => {}}
-        requireVision={false}
-        onToggleVision={onToggleVision}
-        minContextTokens={0}
-        onChangeMinContext={() => {}}
-      />,
-    );
+    const onChange = vi.fn();
+    const registry = createDefaultFilterRegistry({ providers: ["openai"] });
+    render(<FilterPanel registry={registry} values={{ vision: false }} onChange={onChange} />);
 
     const checkbox = screen.getByRole("checkbox", { name: "Vision capable only" });
     checkbox.focus();
     fireEvent.click(checkbox);
 
-    expect(onToggleVision).toHaveBeenCalledWith(true);
+    expect(onChange).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "vision" }),
+      true,
+    );
   });
 
   it("changes the min-context slider with arrow keys", () => {
-    const onChangeMinContext = vi.fn();
-    render(
-      <FilterPanel
-        availableProviders={[]}
-        selectedProviders={[]}
-        onToggleProvider={() => {}}
-        requireVision={false}
-        onToggleVision={() => {}}
-        minContextTokens={0}
-        onChangeMinContext={onChangeMinContext}
-      />,
-    );
+    const onChange = vi.fn();
+    const registry = createDefaultFilterRegistry({ providers: ["openai"] });
+    render(<FilterPanel registry={registry} values={{ context: 0 }} onChange={onChange} />);
 
     const thumb = screen.getByRole("slider", { name: "Min context" });
     thumb.focus();
     fireEvent.keyDown(thumb, { key: "ArrowRight" });
 
-    expect(onChangeMinContext).toHaveBeenCalledWith(8000);
+    expect(onChange).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "context" }),
+      8000,
+    );
   });
 
   it("opens the sort select with Enter and selects an option", () => {
