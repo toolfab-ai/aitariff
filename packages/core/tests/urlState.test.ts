@@ -16,6 +16,7 @@ describe("urlState codec", () => {
       vision: true,
       reasoning: true,
       tool_call: true,
+      view: "table",
     };
 
     const encoded = encodeUrlState(original);
@@ -70,6 +71,18 @@ describe("urlState codec", () => {
 
     expect(decoded.reasoning).toBeUndefined();
     expect(decoded.tool_call).toBeUndefined();
+  });
+
+  it("encodes view=table and omits the default cards view", () => {
+    expect(encodeUrlState({ view: "table" }).get("view")).toBe("table");
+    expect(encodeUrlState({ view: "cards" }).has("view")).toBe(false);
+    expect(encodeUrlState({}).has("view")).toBe(false);
+  });
+
+  it("decodes view=table and ignores unknown view values", () => {
+    expect(decodeUrlState("view=table").view).toBe("table");
+    expect(decodeUrlState("view=cards").view).toBeUndefined();
+    expect(decodeUrlState("view=grid").view).toBeUndefined();
   });
 
   it("decodes legacy in/out params into in_tokens/out_tokens", () => {
