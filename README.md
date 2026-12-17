@@ -58,7 +58,9 @@ pnpm lint
 ### Running the Web Application
 
 ```bash
-pnpm --filter @llm-comparator/web dev
+pnpm dev
+# Or target web directly:
+# pnpm --filter @llm-comparator/web dev
 ```
 
 Open your browser at `http://localhost:5173`.

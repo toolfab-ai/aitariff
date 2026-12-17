@@ -6,7 +6,7 @@ import {
   type WorkloadBillResult,
   type WorkloadInput,
 } from "@llm-comparator/core";
-import { Moon, RefreshCw, Sun, Zap } from "lucide-react";
+import { Moon, RefreshCw, Sun, Terminal, Zap } from "lucide-react";
 import type React from "react";
 import { useMemo, useState } from "react";
 import { useModelCatalog } from "./catalog/useModelCatalog.js";
@@ -20,6 +20,7 @@ import {
   type SortField,
 } from "./components/filters/SortControl.js";
 import { FormulaAuditModal } from "./components/modal/FormulaAuditModal.js";
+import { McpGuideModal } from "./components/modal/McpGuideModal.js";
 import { useUrlState } from "./state/useUrlState.js";
 import { useTheme } from "./theme/useTheme.js";
 
@@ -39,6 +40,7 @@ export function App(): React.JSX.Element {
     bill: WorkloadBillResult;
     price: ModelPrice;
   } | null>(null);
+  const [isMcpGuideOpen, setIsMcpGuideOpen] = useState(false);
 
   const query = urlState.query ?? "";
   const selectedProviders = urlState.providers ?? [];
@@ -141,6 +143,15 @@ export function App(): React.JSX.Element {
             )}
             <button
               type="button"
+              onClick={() => setIsMcpGuideOpen(true)}
+              aria-label="Open MCP server guide"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 shadow-2xs transition hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            >
+              <Terminal aria-hidden className="size-3.5 text-zinc-500 dark:text-zinc-400" />
+              <span>MCP</span>
+            </button>
+            <button
+              type="button"
               onClick={toggleTheme}
               aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
               className="inline-flex size-8 cursor-pointer items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-600 shadow-2xs transition hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
@@ -213,6 +224,8 @@ export function App(): React.JSX.Element {
             onClose={() => setSelectedAudit(null)}
           />
         )}
+
+        {isMcpGuideOpen && <McpGuideModal onClose={() => setIsMcpGuideOpen(false)} />}
       </div>
     </div>
   );
