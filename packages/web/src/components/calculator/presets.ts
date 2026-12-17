@@ -43,7 +43,7 @@ export const WORKLOAD_PRESETS: WorkloadPreset[] = [
   },
   {
     id: "doc-extract",
-    name: "Doc Extraction",
+    name: "Doc Summarization",
     description: "5k req · 30,000 in · 500 out · 40% cache",
     workload: {
       requestsPerMonth: 5_000,
